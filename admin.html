@@ -459,8 +459,8 @@ function notify(id,waTab){
     cancelled:'نأسف، تم إلغاء طلبك.'
   };
   const statusText=messages[o.s]||'تم تحديث حالة طلبك.';
-  const arrow='👇';
-  const txt=`مرحباً ${o.nm}،\n${statusText}\nرقم الطلب: ${o.i}\n\nلمتابعة طلبك، اضغط هنا ${arrow}\n${link}\n\nشكراً لطلبك من Crispy Chicken ❤️`;
+  const arrow='\u{1F447}';
+  const txt=`مرحباً ${o.nm}،\n${statusText}\nرقم الطلب: ${o.i}\n\nلمتابعة طلبك، اضغط هنا ${arrow}\n${link}\n\nشكراً لطلبك من Crispy Chicken \u{2764}\u{FE0F}`;
   const url='https://wa.me/'+o.ph+'?text='+encodeURIComponent(txt);
   if(waTab)waTab.location.href=url;else openWA(o.ph,txt);
 }
