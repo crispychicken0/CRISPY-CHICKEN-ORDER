@@ -227,7 +227,7 @@ const FIXW={suprem:'Supreme',sandwiche:'Sandwich',sandwiches:'Sandwich',bueger:'
 const stem=n=>String(n).replace(/[-\u2013]/g,' ').split(/\s+/).filter(w=>w&&!/^(original|spicy|mix|or)$/i.test(w)).map(w=>FIXW[w.toLowerCase()]||w).join(' ');
 const gkey=x=>x.category+'|'+stem(x.name).toLowerCase();
 const groupTitle=x=>ITEMS.filter(y=>gkey(y)===gkey(x)).length>1?stem(x.name):x.name;
-const imgOf=x=>{const u=String((CONF.images||{})[gkey(x)]||'');if(/^https:\/\/\S+$/i.test(u)&&u.length<600)return u;return x.category==='Drinks'&&/m\\.?\\s*water|water/i.test(x.name||'')?'assets/drinks/water-aquafina.webp':''};
+const imgOf=x=>{const u=String((CONF.images||{})[gkey(x)]||'');if(/^https:\/\/\S+$/i.test(u)&&u.length<600)return u;return x.category==='Drinks'&&/m\.?\s*water|water/i.test(x.name||'')?'assets/drinks/water-aquafina.webp':''};
 const EMO={'Kids Meals':'🧒','Combo Meals':'🍗','Snack Meals':'🍗','Sandwiches':'🥪','Sandwich Combos':'🍔','Side Orders':'🍟','Drinks':'🥤'};
 /* ---- customize window (flavor + approved extras). Pilot meals only; the owner controls both lists. ---- */
 const DEFAULT_CUSTOM=['Combo Meals|saving meal','Combo Meals|super meal','Combo Meals|ideal meal'];
