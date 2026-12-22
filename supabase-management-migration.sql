@@ -16,6 +16,35 @@ create table if not exists public.branches(
 alter table public.branches enable row level security;
 alter table public.orders enable row level security;
 
+-- The customer and Admin pages already share this single JSON configuration row.
+do $
+begin
+ if to_regclass('public.menu_config') is null then
+  raise exception 'public.menu_config must exist before applying the management migration';
+ end if;
+end $;
+alter table public.menu_config enable row level security;
+revoke insert,update,delete on public.menu_config from anon;
+grant select on public.menu_config to anon,authenticated;
+grant insert,update on public.menu_config to authenticated;
+
+-- Replace any older menu_config policies with the intended public-read/admin-write model.
+do $
+declare p record;
+begin
+ for p in select policyname from pg_policies
+  where schemaname='public' and tablename='menu_config'
+ loop
+  execute format('drop policy if exists %I on public.menu_config',p.policyname);
+ end loop;
+end $;
+create policy "public reads customer menu config" on public.menu_config
+ for select to anon,authenticated using (true);
+create policy "admin manages customer menu config" on public.menu_config
+ for all to authenticated
+ using ((auth.jwt()->'app_metadata'->>'role')='admin')
+ with check ((auth.jwt()->'app_metadata'->>'role')='admin');
+
 drop policy if exists "admin manages branches" on public.branches;
 create policy "admin manages branches" on public.branches for all to authenticated
  using ((auth.jwt()->'app_metadata'->>'role')='admin')
