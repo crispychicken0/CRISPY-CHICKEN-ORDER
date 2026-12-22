@@ -4,36 +4,18 @@ begin;
 alter table public.orders add column if not exists assigned_agent_id uuid references auth.users(id) on delete set null;
 create index if not exists orders_assigned_agent_created_idx on public.orders(assigned_agent_id,created_at desc);
 
-create table if not exists public.menu_items(
- id uuid primary key default gen_random_uuid(), name text not null, category text not null,
- description text not null default '', price numeric(10,2) not null check(price>=0),
- image_url text, active boolean not null default true,
- created_at timestamptz not null default now(), updated_at timestamptz not null default now()
-);
-create table if not exists public.promotions(
- id uuid primary key default gen_random_uuid(), name text not null, item_name text not null default '',
- price numeric(10,2) not null check(price>=0), starts_at timestamptz not null, ends_at timestamptz not null,
- active boolean not null default true, created_at timestamptz not null default now(),
- constraint promotions_valid_window check(ends_at>starts_at)
-);
+-- Product catalogue, prices, photos and timed offers remain in the existing
+-- public.menu_config row (id=1), which is shared by index.html and admin.html.
+-- Do not create separate menu_items/promotions tables: they would become a
+-- second, unsynchronised source of truth for the customer menu.
 create table if not exists public.branches(
  id uuid primary key default gen_random_uuid(), name text not null, emirate text not null,
  service_areas text[] not null default '{}', active boolean not null default true,
  created_at timestamptz not null default now(), updated_at timestamptz not null default now()
 );
-alter table public.menu_items enable row level security;
-alter table public.promotions enable row level security;
 alter table public.branches enable row level security;
 alter table public.orders enable row level security;
 
-drop policy if exists "admin manages menu items" on public.menu_items;
-create policy "admin manages menu items" on public.menu_items for all to authenticated
- using ((auth.jwt()->'app_metadata'->>'role')='admin')
- with check ((auth.jwt()->'app_metadata'->>'role')='admin');
-drop policy if exists "admin manages promotions" on public.promotions;
-create policy "admin manages promotions" on public.promotions for all to authenticated
- using ((auth.jwt()->'app_metadata'->>'role')='admin')
- with check ((auth.jwt()->'app_metadata'->>'role')='admin');
 drop policy if exists "admin manages branches" on public.branches;
 create policy "admin manages branches" on public.branches for all to authenticated
  using ((auth.jwt()->'app_metadata'->>'role')='admin')
@@ -64,7 +46,7 @@ begin
 end; $$;
 revoke all on function public.agent_update_order_status(uuid,text,text) from public,anon;
 grant execute on function public.agent_update_order_status(uuid,text,text) to authenticated;
-grant select,insert,update,delete on public.menu_items,public.promotions,public.branches to authenticated;
+grant select,insert,update,delete on public.branches to authenticated;
 commit;
 
 -- IMPORTANT:
