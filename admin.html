@@ -419,7 +419,8 @@ function viewAdmin(){
 function saveUrl(){LS.set('cc_appurl',$('#au').value.trim());toast(X('تم الحفظ','Saved'))}
 function oc(o){
   const nx=nextStatus(o),open=!['delivered','cancelled'].includes(o.s);
-  const opts=Object.keys(ST).filter(k=>k!=='new'&&!(k==='out'&&o.ty==='pickup')&&!(k==='ready'&&o.ty==='delivery')).map(k=>`<option value="${k}" ${o.s===k?'selected':''}>${sn(k,o.ty)}</option>`).join('');
+  const choices=[o.s,nextStatus(o),'cancelled'].filter((k,i,a)=>k&&a.indexOf(k)===i);
+  const opts=choices.map(k=>`<option value="${k}" ${o.s===k?'selected disabled':''}>${sn(k,o.ty)}</option>`).join('');
   return `<div class="ocard st-${o.s}"><div class="hd"><b dir="ltr">${esc(o.i)}</b><span class="pill s-${o.s}">${sn(o.s,o.ty)}</span></div>
   <div class="note">${fdate(o.t)} · ${o.ty==='pickup'?X('استلام من الفرع','Pickup'):X('توصيل','Delivery')} · ${o.py==='cash'?X('نقدا','Cash'):X('بطاقة','Card')} · ${o.lg==='en'?'EN':'AR'}</div>
   <p style="margin:6px 0"><b>${esc(o.nm)}</b> · <a href="https://wa.me/${o.ph}" target="_blank" rel="noopener" dir="ltr">+${o.ph}</a></p>
@@ -439,6 +440,8 @@ function nextStatus(o){const f=flowOf(o.ty);if(o.s==='new')return 'received';con
 async function setStatus(id,s,reason){
   const o=ORD.find(x=>x.i===id);if(!o||!hasST(s)||o.s===s&&!reason)return;
   if(['delivered','cancelled'].includes(o.s)){toast(X('الطلب مغلق ولا يمكن تعديله','Order is closed'));return}
+  const allowed=s==='cancelled'||s===nextStatus(o);
+  if(!allowed){toast(X('يجب تحديث حالة الطلب بالتسلسل الصحيح','Move the order through the next valid status'));return}
   const waTab=window.open('about:blank','_blank');
   const nextHistory=[...(o.h||[]),[s,Date.now()]];
   const {error}=await sb.from('orders').update({status:s,status_history:nextHistory,reason:reason||o.r||'',updated_at:new Date().toISOString()}).eq('order_number',id);
