@@ -215,7 +215,7 @@ const ST={
  cancelled:{ar:'ملغي',en:'Cancelled',ma:'نأسف، تم إلغاء طلبك.',me:'Sorry, your order has been cancelled.'}
 };
 const sn=(s,ty)=>ty==='pickup'&&s==='ready'?X('جاهز للاستلام','Ready for pickup'):ST[s][lang];
-const FLOW_D=['received','confirmed','preparing','out','delivered'];
+const FLOW_D=['received','confirmed','preparing','ready','out','delivered'];
 const FLOW_P=['received','confirmed','preparing','ready','delivered'];
 const flowOf=ty=>ty==='pickup'?FLOW_P:FLOW_D;
 const hasST=k=>Object.prototype.hasOwnProperty.call(ST,k);
@@ -419,8 +419,10 @@ function viewAdmin(){
 function saveUrl(){LS.set('cc_appurl',$('#au').value.trim());toast(X('تم الحفظ','Saved'))}
 function oc(o){
   const nx=nextStatus(o),open=!['delivered','cancelled'].includes(o.s);
-  const choices=[o.s,nextStatus(o),'cancelled'].filter((k,i,a)=>k&&a.indexOf(k)===i);
-  const opts=choices.map(k=>`<option value="${k}" ${o.s===k?'selected disabled':''}>${sn(k,o.ty)}</option>`).join('');
+  const flow=flowOf(o.ty),idx=flow.indexOf(o.s);
+  const choices=[o.s,...flow.slice(idx<0?0:idx+1),'cancelled'].filter((k,i,a)=>k&&a.indexOf(k)===i);
+  const next=nextStatus(o);
+  const opts=choices.map(k=>`<option value="${k}" ${o.s===k?'selected disabled':(k!=='cancelled'&&k!==next?'disabled':'')}>${sn(k,o.ty)}</option>`).join('');
   return `<div class="ocard st-${o.s}"><div class="hd"><b dir="ltr">${esc(o.i)}</b><span class="pill s-${o.s}">${sn(o.s,o.ty)}</span></div>
   <div class="note">${fdate(o.t)} · ${o.ty==='pickup'?X('استلام من الفرع','Pickup'):X('توصيل','Delivery')} · ${o.py==='cash'?X('نقدا','Cash'):X('بطاقة','Card')} · ${o.lg==='en'?'EN':'AR'}</div>
   <p style="margin:6px 0"><b>${esc(o.nm)}</b> · <a href="https://wa.me/${o.ph}" target="_blank" rel="noopener" dir="ltr">+${o.ph}</a></p>
@@ -472,8 +474,10 @@ function notify(id,waTab){
   };
   const greeting=en?'Hello '+o.nm+',':'مرحباً '+o.nm+'،';
   const orderLine=en?'Order number: '+o.i:'رقم الطلب: '+o.i;
-  const followLine=en?'To track your order, tap here 👇':'لمتابعة طلبك، اضغط هنا 👇';
-  const thanksLine=en?'Thank you for choosing Crispy Chicken ❤️':'شكراً لطلبك من Crispy Chicken ❤️';
+  const downEmoji=String.fromCodePoint(0x1F447); // U+1F447, source-file encoding safe
+  const heartEmoji=String.fromCodePoint(0x2764,0xFE0F); // U+2764 U+FE0F
+  const followLine=en?'To track your order, tap here '+downEmoji:'لمتابعة طلبك، اضغط هنا '+downEmoji;
+  const thanksLine=en?'Thank you for choosing Crispy Chicken '+heartEmoji:'شكراً لطلبك من Crispy Chicken '+heartEmoji;
   const reasonLine=o.s==='cancelled'&&o.r
     ?'\n'+(en?'Cancellation reason: ':'سبب الإلغاء: ')+o.r
     :'';
