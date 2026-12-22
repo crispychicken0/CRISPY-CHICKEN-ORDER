@@ -589,9 +589,41 @@ async function submitOrder(){
   const map=d?(loc?`https://maps.google.com/?q=${loc.lat},${loc.lng}`:(form.ml||'')):'';
   const ts=Date.now(),id=newId(new Date(ts)),trackingToken=newTrackingToken();
   const o={i:id,tk:trackingToken,t:ts,ty:form.ty,nm:form.nm,ph:phone,em:d?form.emirate:'',ar:d?form.ar:'',ad:d?form.ad:'',mp:map,nt:form.nt||'',py:form.pay,it:items,tot:orderTotal(),lg:lang};
-  const lines=items.map(([n,q,p])=>`• ${q} × ${n}  (${money(q*p)} AED)`).join('\n');
-  const msg=`*طلب جديد / New order - ${CFG.BRAND}*\nرقم الطلب / Order: ${id}\nالنوع / Type: ${d?'توصيل / Delivery':'استلام من الفرع / Pickup'}\n\n*الطلب / Items:*\n${lines}\n\n${d?`رسوم التوصيل / Delivery fee: ${money(DELIVERY_FEE)} AED\n`:''}*المجموع / Total: ${money(o.tot)} AED*\nالدفع / Payment: ${o.py==='cash'?'نقدا / Cash':'بطاقة / Card'}\n\n*العميل / Customer:*\n${o.nm}\n+${phone}\nاللغة / Language: ${lang==='en'?'English':'العربية'}\n`+(d?`${o.em} - ${o.ar}\n${o.ad}\n${map?'الموقع / Location: '+map+'\n':''}`:'')+(o.nt?`ملاحظات / Notes: ${o.nt}\n`:'');
-  const waTab=window.open('about:blank','_blank');
+  const lines=items.map(([n,q,p])=>{
+    const item=ITEMS.find(x=>x.name===n);
+    const label=lang==='ar'&&item?(nameAr(item)||n):n;
+    return `• ${q} × ${label} — ${money(q*p)} AED`;
+   }).join('\n');
+   const msg=lang==='en'
+    ? `*New order — ${CFG.BRAND}*
+Order number: ${id}
+Order type: ${d?'Delivery':'Pickup from branch'}
+
+*Items:*
+${lines}
+
+${d?`Delivery fee: ${money(DELIVERY_FEE)} AED\n`:''}*Total: ${money(o.tot)} AED*
+Payment: ${o.py==='cash'?'Cash on delivery':'Card on delivery'}
+
+*Customer details:*
+Name: ${o.nm}
+Mobile: +${phone}
+${d?`Emirate: ${o.em}\nArea: ${o.ar}\nAddress: ${o.ad}\n${map?'Map location: '+map+'\n':''}`:''}${o.nt?'Notes: '+o.nt+'\n':''}`
+    : `*طلب جديد — ${CFG.BRAND}*
+رقم الطلب: ${id}
+نوع الطلب: ${d?'توصيل':'استلام من الفرع'}
+
+*تفاصيل الطلب:*
+${lines}
+
+${d?`رسوم التوصيل: ${money(DELIVERY_FEE)} د.إ\n`:''}*الإجمالي: ${money(o.tot)} د.إ*
+طريقة الدفع: ${o.py==='cash'?'نقداً عند الاستلام':'بطاقة عند الاستلام'}
+
+*بيانات العميل:*
+الاسم: ${o.nm}
+رقم الجوال: +${phone}
+${d?`الإمارة: ${o.em}\nالمنطقة: ${o.ar}\nالعنوان: ${o.ad}\n${map?'موقع الخريطة: '+map+'\n':''}`:''}${o.nt?'ملاحظات: '+o.nt+'\n':''}`;
+   const waTab=window.open('about:blank','_blank');
   const saved=await saveOrder(o);
   if(!saved.ok){if(waTab)waTab.close();toast(X('لم يتم حفظ الطلب. لم يتم إرسال واتساب. ','Order was not saved; WhatsApp was not opened. ')+saved.error);return}
   const my=LS.get('cc_my',[]);my.unshift({i:id,t:ts,ty:o.ty,tot:o.tot,nm:o.nm});LS.set('cc_my',my.slice(0,20));
