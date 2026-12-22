@@ -168,6 +168,7 @@ const CFG={
   SB_KEY:'sb_publishable_kVvBiFo7E26PvmoxmcngYw_30APjHC0'                  // Supabase > Project Settings > API > anon / publishable key
 };
 </script>
+<script src="assets/product-photos.js"></script>
 <script>
 /* Shared menu data and helpers. Nothing in this file can read or change orders. */
 const keyRole=(()=>{try{return JSON.parse(atob(CFG.SB_KEY.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).role}catch(e){return ''}})();
@@ -227,7 +228,7 @@ const FIXW={suprem:'Supreme',sandwiche:'Sandwich',sandwiches:'Sandwich',bueger:'
 const stem=n=>String(n).replace(/[-\u2013]/g,' ').split(/\s+/).filter(w=>w&&!/^(original|spicy|mix|or)$/i.test(w)).map(w=>FIXW[w.toLowerCase()]||w).join(' ');
 const gkey=x=>x.category+'|'+stem(x.name).toLowerCase();
 const groupTitle=x=>ITEMS.filter(y=>gkey(y)===gkey(x)).length>1?stem(x.name):x.name;
-const imgOf=x=>{const u=String((CONF.images||{})[gkey(x)]||'');return /^https:\/\/\S+$/i.test(u)&&u.length<600?u:''};
+const imgOf=x=>{const u=String((CONF.images||{})[gkey(x)]||'');if(/^https:\/\/\S+$/i.test(u)&&u.length<600)return u;if(x.category==='Drinks')return /m\.?\s*water|water/i.test(x.name||'')?'assets/drinks/water-aquafina.webp':/^pepsi$/i.test(x.name||'')?'assets/drinks/pepsi.webp':/^7\s*up$/i.test(x.name||'')?'assets/drinks/seven-up.webp':/^mirinda$/i.test(x.name||'')?'assets/drinks/mirinda.webp':/mountain\s*dew/i.test(x.name||'')?'assets/drinks/mountain-dew.webp':'';if((x.category==='Sandwiches'||x.category==='Sandwich Combos')&&!/beef/i.test(x.name||''))return (window.CC_PRODUCT_PHOTOS||{}).chickenSandwich||'';return ''};
 const EMO={'Kids Meals':'🧒','Combo Meals':'🍗','Snack Meals':'🍗','Sandwiches':'🥪','Sandwich Combos':'🍔','Side Orders':'🍟','Drinks':'🥤'};
 /* ---- customize window (flavor + approved extras). Pilot meals only; the owner controls both lists. ---- */
 const DEFAULT_CUSTOM=['Combo Meals|saving meal','Combo Meals|super meal','Combo Meals|ideal meal'];
@@ -418,7 +419,8 @@ function viewAdmin(){
 function saveUrl(){LS.set('cc_appurl',$('#au').value.trim());toast(X('تم الحفظ','Saved'))}
 function oc(o){
   const nx=nextStatus(o),open=!['delivered','cancelled'].includes(o.s);
-  const opts=Object.keys(ST).filter(k=>k!=='new'&&!(k==='out'&&o.ty==='pickup')&&!(k==='ready'&&o.ty==='delivery')).map(k=>`<option value="${k}" ${o.s===k?'selected':''}>${sn(k,o.ty)}</option>`).join('');
+  const choices=[o.s,nextStatus(o),'cancelled'].filter((k,i,a)=>k&&a.indexOf(k)===i);
+  const opts=choices.map(k=>`<option value="${k}" ${o.s===k?'selected disabled':''}>${sn(k,o.ty)}</option>`).join('');
   return `<div class="ocard st-${o.s}"><div class="hd"><b dir="ltr">${esc(o.i)}</b><span class="pill s-${o.s}">${sn(o.s,o.ty)}</span></div>
   <div class="note">${fdate(o.t)} · ${o.ty==='pickup'?X('استلام من الفرع','Pickup'):X('توصيل','Delivery')} · ${o.py==='cash'?X('نقدا','Cash'):X('بطاقة','Card')} · ${o.lg==='en'?'EN':'AR'}</div>
   <p style="margin:6px 0"><b>${esc(o.nm)}</b> · <a href="https://wa.me/${o.ph}" target="_blank" rel="noopener" dir="ltr">+${o.ph}</a></p>
@@ -438,6 +440,8 @@ function nextStatus(o){const f=flowOf(o.ty);if(o.s==='new')return 'received';con
 async function setStatus(id,s,reason){
   const o=ORD.find(x=>x.i===id);if(!o||!hasST(s)||o.s===s&&!reason)return;
   if(['delivered','cancelled'].includes(o.s)){toast(X('الطلب مغلق ولا يمكن تعديله','Order is closed'));return}
+  const allowed=s==='cancelled'||s===nextStatus(o);
+  if(!allowed){toast(X('يجب تحديث حالة الطلب بالتسلسل الصحيح','Move the order through the next valid status'));return}
   const waTab=window.open('about:blank','_blank');
   const nextHistory=[...(o.h||[]),[s,Date.now()]];
   const {error}=await sb.from('orders').update({status:s,status_history:nextHistory,reason:reason||o.r||'',updated_at:new Date().toISOString()}).eq('order_number',id);
@@ -446,23 +450,38 @@ async function setStatus(id,s,reason){
   viewAdmin();notify(id,waTab);
 }
 function notify(id,waTab){
-  const o=ORD.find(x=>x.i===id);if(!o)return;
-  if(!o.tk){toast(X('لا يوجد رمز تتبع آمن لهذا الطلب. تحقق من tracking_token في قاعدة البيانات.','Secure tracking token is missing. Check tracking_token in the database.'));if(waTab)waTab.close();return}
+  const o=ORD.find(x=>x.i===id);
+  if(!o)return;
+  if(!o.tk){
+    toast(X('لا يوجد رمز تتبع آمن لهذا الطلب. تحقق من tracking_token في قاعدة البيانات.','Secure tracking token is missing. Check tracking_token in the database.'));
+    if(waTab)waTab.close();
+    return;
+  }
   const link=appUrl()+'#track='+o.tk;
+  const en=o.lg==='en';
   const messages={
-    received:'تم استلام طلبك وجاري مراجعته.',
-    confirmed:'تم تأكيد طلبك من Crispy Chicken.',
-    preparing:'طلبك الآن قيد التحضير بكل عناية.',
-    ready:o.ty==='pickup'?'طلبك جاهز للاستلام من الفرع.':'طلبك جاهز.',
-    out:'طلبك خرج للتوصيل وهو في الطريق إليك.',
-    delivered:'تم تسليم طلبك. بالهناء والعافية!',
-    cancelled:'نأسف، تم إلغاء طلبك.'
+    received:en?'We have received your order and are reviewing it.':'تم استلام طلبك وجاري مراجعته.',
+    confirmed:en?'Your order has been confirmed by Crispy Chicken.':'تم تأكيد طلبك من Crispy Chicken.',
+    preparing:en?'Your order is now being freshly prepared.':'طلبك الآن قيد التحضير بكل عناية.',
+    ready:en
+      ?(o.ty==='pickup'?'Your order is ready for pickup at the branch.':'Your order is ready.')
+      :(o.ty==='pickup'?'طلبك جاهز للاستلام من الفرع.':'طلبك جاهز.'),
+    out:en?'Your order is out for delivery and on its way to you.':'طلبك خرج للتوصيل وهو في الطريق إليك.',
+    delivered:en?'Your order has been delivered. Enjoy your meal!':'تم تسليم طلبك. بالهناء والعافية!',
+    cancelled:en?'We are sorry, your order has been cancelled.':'نأسف، تم إلغاء طلبك.'
   };
-  const statusText=messages[o.s]||'تم تحديث حالة طلبك.';
-  const arrow='\u{1F447}';
-  const txt=`مرحباً ${o.nm}،\n${statusText}\nرقم الطلب: ${o.i}\n\nلمتابعة طلبك، اضغط هنا ${arrow}\n${link}\n\nشكراً لطلبك من Crispy Chicken \u{2764}\u{FE0F}`;
+  const greeting=en?'Hello '+o.nm+',':'مرحباً '+o.nm+'،';
+  const orderLine=en?'Order number: '+o.i:'رقم الطلب: '+o.i;
+  const followLine=en?'To track your order, tap here 👇':'لمتابعة طلبك، اضغط هنا 👇';
+  const thanksLine=en?'Thank you for choosing Crispy Chicken ❤️':'شكراً لطلبك من Crispy Chicken ❤️';
+  const reasonLine=o.s==='cancelled'&&o.r
+    ?'\n'+(en?'Cancellation reason: ':'سبب الإلغاء: ')+o.r
+    :'';
+  const txt=greeting+'\n'+(messages[o.s]||(en?'Your order status has been updated.':'تم تحديث حالة طلبك.'))+
+    reasonLine+'\n'+orderLine+'\n\n'+followLine+'\n'+link+'\n\n'+thanksLine;
   const url='https://wa.me/'+o.ph+'?text='+encodeURIComponent(txt);
-  if(waTab)waTab.location.href=url;else openWA(o.ph,txt);
+  if(waTab)waTab.location.href=url;
+  else openWA(o.ph,txt);
 }
 function cancelOrder(id){shell(`<h2>${X('إلغاء الطلب','Cancel order')} ${esc(id)}${xb('closeAdminSheet()')}</h2>${fld('rs',X('سبب الإلغاء (يُرسل للعميل)','Reason (sent to customer)'),'')}<button class="btn" onclick="doCancel('${id}')">${X('تأكيد الإلغاء وإرسال رسالة للعميل','Confirm cancellation and message customer')}</button>`)}
 function closeAdminSheet(){const bg=$('.sheetbg');if(bg)bg.remove();sheet=null;document.body.style.overflow=''}
