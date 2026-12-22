@@ -358,7 +358,7 @@ const defPhoto=x=>{const mp=mealPhoto(x);if(mp)return mp;const n=(x.name||'').to
   if(c==='Side Orders')return /fries|potato/.test(n)?PHOTO.fries:'';
   if(c==='Drinks')return /m\.?\s*water|water/i.test(n)?'assets/drinks/water-aquafina.webp':/^pepsi$/i.test(n)?'assets/drinks/pepsi.webp':/^7\s*up$/i.test(n)?'assets/drinks/seven-up.webp':/^mirinda$/i.test(n)?'assets/drinks/mirinda.webp':/mountain\s*dew/i.test(n)?'assets/drinks/mountain-dew.webp':'';
   if(c==='Sandwiches')return /beef burger|steak/i.test(n)?PHOTO.burger:((window.CC_PRODUCT_PHOTOS||{}).chickenSandwich||PHOTO.burger);
-  if(c==='Sandwich Combos')return PHOTO.burger;
+  if(c==='Sandwich Combos')return /beef/i.test(n)?PHOTO.burger:((window.CC_PRODUCT_PHOTOS||{}).chickenSandwich||PHOTO.burger);
   if(c==='Combo Meals'||c==='Snack Meals'||c==='Kids Meals')return /family|mega|ideal|super|economy/.test(n)?PHOTO.combo:PHOTO.family;
   return ''};
 const imgOf=x=>{const u=String((CONF.images||{})[gkey(x)]||'');return /^https:\/\/\S+$/i.test(u)&&u.length<600?u:defPhoto(x)};
