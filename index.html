@@ -270,6 +270,26 @@ h3.cat{animation:up .6s both}
  body{padding-bottom:84px}
 }
 @media(max-width:360px){.grid{gap:8px}.item .bd{padding:8px}.chip{padding:3px 9px}}
+
+/* ===== temporary Christmas campaign: UAE dates 24-26 Dec 2026 ===== */
+.xmas-promo{background:radial-gradient(circle at 12% 0%,#ffffff20,transparent 32%),linear-gradient(125deg,#0d3929,#14533a 52%,#8d1720);color:#fff;padding:22px 0 24px;position:relative;overflow:hidden}
+.xmas-promo:before,.xmas-promo:after{content:"✦";position:absolute;color:#f4cf18;opacity:.45;font-size:42px;pointer-events:none}
+.xmas-promo:before{top:10px;inset-inline-start:7%}.xmas-promo:after{bottom:8px;inset-inline-end:9%}
+.xmas-inner{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(180px,.9fr);gap:20px;align-items:center}
+.xmas-kicker{display:inline-block;background:#f4cf18;color:#171717;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:900}
+.xmas-promo h2{font-size:clamp(23px,4vw,34px);line-height:1.2;margin:10px 0 6px;font-weight:900}
+.xmas-promo p{margin:0 0 12px;color:#f5eee6}
+.xmas-deals{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.xmas-deal{background:#ffffff14;border:1px solid #ffffff45;border-radius:14px;padding:12px;backdrop-filter:blur(4px)}
+.xmas-deal b{display:block;font-size:14px}.xmas-deal strong{display:block;color:#ffe36b;font-size:26px;line-height:1.25}
+.xmas-deal small{font-size:12px;color:#fff}
+.xmas-meta{font-weight:800;font-size:13px;margin:8px 0 12px}
+.xmas-actions{display:flex;gap:9px;flex-wrap:wrap}
+.xmas-actions a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-radius:999px;padding:9px 15px;font-weight:900;font-size:13px}
+.xmas-call{background:#f4cf18;color:#171717}.xmas-channel{background:#fff;color:#14533a}
+.xmas-photo{width:100%;max-height:250px;aspect-ratio:5/4;object-fit:cover;border:3px solid #f4cf18;border-radius:20px;box-shadow:0 14px 32px #0006}
+@media(max-width:620px){.xmas-promo{padding:16px 0}.xmas-inner{grid-template-columns:1fr;gap:12px}.xmas-photo{max-height:170px;aspect-ratio:16/7;object-position:center 45%}.xmas-deals{gap:8px}.xmas-deal{padding:10px}.xmas-deal strong{font-size:23px}.xmas-actions a{flex:1}}
+@media(prefers-reduced-motion:reduce){.xmas-promo *{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -433,6 +453,43 @@ setInterval(()=>{
   document.querySelectorAll('.cdv').forEach(e=>{const t=+e.dataset.to-now();e.textContent=cdText(t);if(t<=0&&!e.dataset.done){e.dataset.done=1;if(!sheet&&!location.hash&&!(document.activeElement&&document.activeElement.tagName==='INPUT'))viewMenu()}})
 },1000);
 /* ===== customer ===== */
+
+/* Christmas promotion is visible only on 24-26 Dec 2026 in UAE time. */
+function christmasLive(){
+  const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Dubai',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+  const v={};parts.forEach(p=>{if(p.type!=='literal')v[p.type]=p.value});
+  const day=v.year+'-'+v.month+'-'+v.day;
+  return day>='2026-12-24'&&day<='2026-12-26';
+}
+function christmasPromo(){
+  if(!christmasLive())return '';
+  return `<section class="xmas-promo" aria-label="Christmas promotion">
+    <div class="wrap xmas-inner">
+      <div>
+        <span class="xmas-kicker">🎄 ${X('عرض الكريسماس','CHRISTMAS PROMOTION')} 🔥</span>
+        <h2>${X('عرض كريسبي تشيكن المميز','A festive Crispy Chicken treat')}</h2>
+        <p>${X('استمتعوا بعروضنا الخاصة لفترة محدودة!','Enjoy our special meals for a limited time!')}</p>
+        <div class="xmas-deals">
+          <div class="xmas-deal"><b>⭐ SUPER MEAL</b><strong>AED 39</strong><small>${X('8 قطع','8 pieces')}</small></div>
+          <div class="xmas-deal"><b>🔥 MEGA MEAL</b><strong>AED 89</strong><small>${X('20 قطعة','20 pieces')}</small></div>
+        </div>
+        <div class="xmas-meta">📅 ${X('من 24 إلى 26 ديسمبر فقط','24–26 December only')} · 📞 600 527 488</div>
+        <div class="xmas-actions">
+          <a class="xmas-call" href="tel:600527488">📞 ${X('اتصل للطلب','Call to order')}</a>
+          <a class="xmas-channel" href="https://whatsapp.com/channel/0029Vb8NIWJ6RGJMAZlPYg1Y" target="_blank" rel="noopener noreferrer">💬 ${X('قناة واتساب','WhatsApp channel')}</a>
+        </div>
+      </div>
+      <img class="xmas-photo" src="${BRAND.crispy_chicken_closeup}" alt="Crispy Chicken" loading="lazy" onerror="this.style.display='none'">
+    </div>
+  </section>`;
+}
+
+/* Re-evaluate the temporary campaign while the customer page stays open. */
+setInterval(()=>{
+  const live=christmasLive(),el=document.querySelector('.xmas-promo');
+  if(!live&&el)el.remove();
+  else if(live&&!el&&!document.querySelector('.sheetbg')&&!location.hash) viewMenu();
+},60000);
 function viewMenu(){
   const list=ITEMS.filter(x=>shown(x)&&(!offerF||(offerF.names||[]).includes(x.name)||x.offer===offerF.id)&&(curCat==='all'||x.category===curCat)&&(!q||(x.name+x.description+(EN[x.description]||'')+nameAr(x)).toLowerCase().includes(q.toLowerCase())));
   let body='';GROUPS=[];
@@ -449,6 +506,7 @@ function viewMenu(){
     <div class="dots"></div></div></div></section>
   <div class="tick" aria-hidden="true"><div class="tk">${[0,1].map(()=>`<span>🍗 ${X('طازج','FRESH')}</span><span>⚡ ${X('مقرمش','CRISPY')}</span><span>🛵 ${X('يوصل لباب بيتك','DELIVERED')}</span><span>🔥 ${X('ساخن','HOT')}</span><span>😋 ${X('اطلب الآن','ORDER NOW')}</span>`).join('')}</div></div>
   ${offersBanner()}
+  ${christmasPromo()}
   <section class="camp"><div class="mq"><div class="mqt">${[0,1].map(()=>`<figure><img src="${BRAND.promo_sandwich_burger}" alt="" loading="lazy" onerror="this.closest('figure').remove()"><figcaption>${X('ساندويتشات بطعم مختلف','Burgers worth the bite')}</figcaption></figure><figure><img src="${BRAND.delivery_campaign}" alt="" loading="lazy" onerror="this.closest('figure').remove()"><figcaption>${X('توصيل سريع لباب بيتك','Fast delivery to your door')}</figcaption></figure><figure><img src="${BRAND.crispy_chicken_closeup}" alt="" loading="lazy" onerror="this.closest('figure').remove()"><figcaption>${X('وفّر أفضل قضمة للأخير','Save the best bite for last')}</figcaption></figure><figure><img src="${BRAND.hero_brand}" alt="" loading="lazy" onerror="this.closest('figure').remove()"><figcaption>${X('أفضل دجاج في المدينة','The finest chicken in town')}</figcaption></figure><figure><img src="${MEAL.sauce}" alt="" loading="lazy"><figcaption>${X('صوص زيادة على كل شيء','Extra sauce on everything')}</figcaption></figure><figure><img src="${MEAL.deliver}" alt="" loading="lazy"><figcaption>${X('الجوع ما ينتظر ونحن كذلك','Cravings don’t wait')}</figcaption></figure>`).join('')}</div></div></section>
   <nav class="tabs"><div class="wrap"><button class="tab ${curCat==='all'?'on':''}" onclick="setCat('all')">${X('الكل','All')}</button>${CATS.filter(([k])=>ITEMS.some(x=>x.category===k&&shown(x))).map(([k])=>`<button class="tab ${curCat===k?'on':''}" onclick="setCat('${k}')">${EMO[k]||''} ${catName(k)}</button>`).join('')}</div></nav>
   <main class="wrap">${offerF?`<div class="panel" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0"><b>${esc(X(offerF.tAr,offerF.tEn||offerF.tAr))}</b><button class="btn sm alt" onclick="offerF=null;viewMenu()">${X('عرض كل القائمة','Show full menu')}</button></div>`:''}<div class="search"><input id="q" type="search" placeholder="${X('ابحث في القائمة...','Search the menu...')}" value="${esc(q)}" oninput="setQ(this.value)"></div>${body}</main>
