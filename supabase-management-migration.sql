@@ -51,7 +51,7 @@ begin
  if auth.uid() is null or (auth.jwt()->'app_metadata'->>'role')<>'agent' then
   raise exception 'Agent access required';
  end if;
- if p_status not in ('received','preparing','ready','out_for_delivery','delivered') then
+ if p_status not in ('received','preparing','ready','out','delivered') then
   raise exception 'Invalid status';
  end if;
  select coalesce(status_history,'[]'::jsonb) into current_history from public.orders
