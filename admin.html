@@ -446,23 +446,38 @@ async function setStatus(id,s,reason){
   viewAdmin();notify(id,waTab);
 }
 function notify(id,waTab){
-  const o=ORD.find(x=>x.i===id);if(!o)return;
-  if(!o.tk){toast(X('لا يوجد رمز تتبع آمن لهذا الطلب. تحقق من tracking_token في قاعدة البيانات.','Secure tracking token is missing. Check tracking_token in the database.'));if(waTab)waTab.close();return}
+  const o=ORD.find(x=>x.i===id);
+  if(!o)return;
+  if(!o.tk){
+    toast(X('لا يوجد رمز تتبع آمن لهذا الطلب. تحقق من tracking_token في قاعدة البيانات.','Secure tracking token is missing. Check tracking_token in the database.'));
+    if(waTab)waTab.close();
+    return;
+  }
   const link=appUrl()+'#track='+o.tk;
+  const en=o.lg==='en';
   const messages={
-    received:'تم استلام طلبك وجاري مراجعته.',
-    confirmed:'تم تأكيد طلبك من Crispy Chicken.',
-    preparing:'طلبك الآن قيد التحضير بكل عناية.',
-    ready:o.ty==='pickup'?'طلبك جاهز للاستلام من الفرع.':'طلبك جاهز.',
-    out:'طلبك خرج للتوصيل وهو في الطريق إليك.',
-    delivered:'تم تسليم طلبك. بالهناء والعافية!',
-    cancelled:'نأسف، تم إلغاء طلبك.'
+    received:en?'We have received your order and are reviewing it.':'تم استلام طلبك وجاري مراجعته.',
+    confirmed:en?'Your order has been confirmed by Crispy Chicken.':'تم تأكيد طلبك من Crispy Chicken.',
+    preparing:en?'Your order is now being freshly prepared.':'طلبك الآن قيد التحضير بكل عناية.',
+    ready:en
+      ?(o.ty==='pickup'?'Your order is ready for pickup at the branch.':'Your order is ready.')
+      :(o.ty==='pickup'?'طلبك جاهز للاستلام من الفرع.':'طلبك جاهز.'),
+    out:en?'Your order is out for delivery and on its way to you.':'طلبك خرج للتوصيل وهو في الطريق إليك.',
+    delivered:en?'Your order has been delivered. Enjoy your meal!':'تم تسليم طلبك. بالهناء والعافية!',
+    cancelled:en?'We are sorry, your order has been cancelled.':'نأسف، تم إلغاء طلبك.'
   };
-  const statusText=messages[o.s]||'تم تحديث حالة طلبك.';
-  const arrow='\u{1F447}';
-  const txt=`مرحباً ${o.nm}،\n${statusText}\nرقم الطلب: ${o.i}\n\nلمتابعة طلبك، اضغط هنا ${arrow}\n${link}\n\nشكراً لطلبك من Crispy Chicken \u{2764}\u{FE0F}`;
+  const greeting=en?'Hello '+o.nm+',':'مرحباً '+o.nm+'،';
+  const orderLine=en?'Order number: '+o.i:'رقم الطلب: '+o.i;
+  const followLine=en?'To track your order, tap here 👇':'لمتابعة طلبك، اضغط هنا 👇';
+  const thanksLine=en?'Thank you for choosing Crispy Chicken ❤️':'شكراً لطلبك من Crispy Chicken ❤️';
+  const reasonLine=o.s==='cancelled'&&o.r
+    ?'\n'+(en?'Cancellation reason: ':'سبب الإلغاء: ')+o.r
+    :'';
+  const txt=greeting+'\n'+(messages[o.s]||(en?'Your order status has been updated.':'تم تحديث حالة طلبك.'))+
+    reasonLine+'\n'+orderLine+'\n\n'+followLine+'\n'+link+'\n\n'+thanksLine;
   const url='https://wa.me/'+o.ph+'?text='+encodeURIComponent(txt);
-  if(waTab)waTab.location.href=url;else openWA(o.ph,txt);
+  if(waTab)waTab.location.href=url;
+  else openWA(o.ph,txt);
 }
 function cancelOrder(id){shell(`<h2>${X('إلغاء الطلب','Cancel order')} ${esc(id)}${xb('closeAdminSheet()')}</h2>${fld('rs',X('سبب الإلغاء (يُرسل للعميل)','Reason (sent to customer)'),'')}<button class="btn" onclick="doCancel('${id}')">${X('تأكيد الإلغاء وإرسال رسالة للعميل','Confirm cancellation and message customer')}</button>`)}
 function closeAdminSheet(){const bg=$('.sheetbg');if(bg)bg.remove();sheet=null;document.body.style.overflow=''}
