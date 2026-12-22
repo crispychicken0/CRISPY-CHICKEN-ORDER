@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crispy Chicken | Preview</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--red:#c51f2b;--yellow:#f4cf18;--ink:#171717;--muted:#6b625b;--bg:#f6f3ee;--line:#e9e1d8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,Tahoma,sans-serif}
+header{background:var(--red);color:white;padding:15px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:3}
+.brand{font-size:21px;font-weight:900}.brand small{display:block;font-size:11px;font-weight:600}
+.tag{background:var(--yellow);color:#171717;border-radius:30px;padding:6px 13px;font-size:12px;font-weight:900}
+.hero{background:#191919;color:white;padding:32px 20px}.wrap{max-width:1120px;margin:auto;padding-inline:18px}
+.hero h1{font-size:clamp(26px,5vw,42px);line-height:1.2;margin:0 0 10px}.hero h1 span{color:var(--yellow)}.hero p{color:#ddd;margin:0;max-width:650px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;padding:18px 0}.tools input{flex:1;min-width:220px;padding:12px 15px;border:1px solid var(--line);border-radius:12px;font:inherit}
+.categories{display:flex;gap:8px;overflow:auto;padding:5px 0 15px}.categories button{border:1px solid var(--line);background:white;border-radius:30px;padding:8px 16px;font:700 13px Cairo;white-space:nowrap}.categories button.active{background:var(--red);color:white;border-color:var(--red)}
+h2{font-size:21px;margin:20px 0 12px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:14px;padding-bottom:40px}
+.card{background:white;border:1px solid var(--line);border-radius:17px;overflow:hidden;display:flex;flex-direction:column}
+.photo{height:150px;background:linear-gradient(135deg,#eee6db,#d7c8b6);display:grid;place-items:center;color:#74675b;font-size:13px;font-weight:700}
+.body{padding:14px;display:flex;flex-direction:column;gap:9px;flex:1}.name{font-weight:900;font-size:16px}.price{font-weight:900;color:var(--red);font-size:19px}
+.variants{display:flex;gap:6px;flex-wrap:wrap}.variants button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:5px 10px;font:700 12px Cairo}.variants button.selected{background:#fff3bb;border-color:#e1bd16}
+.desc{color:var(--muted);font-size:12px;min-height:18px}.foot{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:4px}
+.status{font-size:11px;color:#776b5d}.notice{background:#fff8db;border:1px solid #f0df8a;border-radius:12px;padding:12px;margin:4px 0 22px;font-size:12px}
+footer{background:#171717;color:#ddd;padding:20px;text-align:center;font-size:12px}
+@media(max-width:600px){header{padding:12px}.hero{padding:26px 0}.photo{height:130px}}
+</style></head>
+<body>
+<header><div class="brand">CRISPY CHICKEN<small>ORDER MENU • REVIEW PREVIEW</small></div><div class="tag">بروفة للمراجعة فقط</div></header>
+<section class="hero"><div class="wrap"><h1>طعم الكريسبي… <span>على أصوله</span></h1><p>قائمة مرتبة بتصميم سريع وواضح. كل وجبة تظهر مرة واحدة مع اختيار النوع والسعر.</p></div></section>
+<main class="wrap">
+<div class="tools"><input id="search" placeholder="ابحث عن وجبة أو ساندويتش أو إضافة…"><span class="tag">الأسعار بالدرهم AED</span></div>
+<div class="categories" id="cats"></div>
+<div class="notice">هذه نسخة مراجعة مستقلة. صور المنتجات الفعلية ستُربط بعد مطابقة كل صورة بالصنف الصحيح. لا يتم إرسال طلبات أو تعديل بيانات النظام من هذه الصفحة.</div>
+<h2 id="heading">القائمة</h2><div class="grid" id="grid"><p>جارٍ تحميل القائمة…</p></div>
+</main><footer>Crispy Chicken • Preview only — لا يؤثر على صفحة الطلبات الحالية</footer>
+<script>
+const groups=[
+{name:'وجبات الدجاج',keys:['meal','family','strips','daily','saving','super','ideal','mega','economy','snack']},
+{name:'السندويتشات',keys:['sandwich','burger','shawarma','twist','tornado','supreme','crunchy','dynamite','fajita','buffalo','steak','volcano']},
+{name:'كومبو السندويتش',keys:['combo','twin']},
+{name:'الأرز والإضافات',keys:['rice','sauce','garlic','coleslaw','fries','gravy']}
+];
+const labels={'Original':'Original','Spicy':'Spicy','Mix':'Mix'};
+let data={},items=[],active='الكل',selected={};
+const $=id=>document.getElementById(id);
+function category(name){let n=name.toLowerCase();return groups.find(g=>g.keys.some(k=>n.includes(k)))?.name||'أخرى'}
+function base(name){return name.replace(/\s*[-–]?\s*(original|spicy|mix)\s*$/i,'').replace(/\s+/g,' ').trim()}
+function renderCats(){let names=['الكل',...new Set(items.map(x=>x.category))];$('cats').innerHTML=names.map(n=>'<button class="'+(active===n?'active':'')+'" data-cat="'+n+'">'+n+'</button>').join('');$('cats').querySelectorAll('button').forEach(b=>b.onclick=()=>{active=b.dataset.cat;render()})}
+function render(){renderCats();let q=$('search').value.trim().toLowerCase();let filtered=items.filter(x=>(active==='الكل'||x.category===active)&&x.name.toLowerCase().includes(q));$('heading').textContent=active==='الكل'?'قائمة الطعام':active;$('grid').innerHTML=filtered.map((x,i)=>{let variants=x.variants;let v=selected[x.name]||variants[0];let p=x.prices[v]??x.prices[variants[0]];return '<article class="card"><div class="photo">صورة المنتج الفعلية تُضاف بعد المطابقة</div><div class="body"><div class="name">'+x.name+'</div><div class="variants">'+variants.map(t=>'<button class="'+(v===t?'selected':'')+'" data-name="'+encodeURIComponent(x.name)+'" data-v="'+t+'">'+t+'</button>').join('')+'</div><div class="desc">'+(x.desc||'')+'</div><div class="foot"><span class="price">'+(p!=null?Number(p).toFixed(2):'—')+' AED</span><span class="status">عرض تجريبي</span></div></div></article>'}).join('')||'<p>لا توجد نتائج مطابقة.</p>';$('grid').querySelectorAll('button[data-name]').forEach(b=>b.onclick=()=>{selected[decodeURIComponent(b.dataset.name)]=b.dataset.v;render()})}
+$('search').addEventListener('input',render);
+fetch('./menu-config.json').then(r=>{if(!r.ok)throw Error();return r.json()}).then(cfg=>{let map=new Map();Object.entries(cfg.prices||{}).forEach(([name,price])=>{let b=base(name),v=(name.match(/(Original|Spicy|Mix)\s*$/i)||[])[1]||'Original';if(!map.has(b))map.set(b,{name:b,category:category(b),variants:[],prices:{},desc:''});let x=map.get(b);if(!x.variants.includes(v))x.variants.push(v);x.prices[v]=price});items=[...map.values()];render()}).catch(()=>{$('grid').innerHTML='<p>تعذر تحميل menu-config.json. افتح البروفة من داخل مستودع GitHub Pages.</p>'});
+</script></body></html>
