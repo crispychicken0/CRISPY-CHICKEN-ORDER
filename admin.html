@@ -168,6 +168,7 @@ const CFG={
   SB_KEY:'sb_publishable_kVvBiFo7E26PvmoxmcngYw_30APjHC0'                  // Supabase > Project Settings > API > anon / publishable key
 };
 </script>
+<script src="assets/product-photos.js"></script>
 <script>
 /* Shared menu data and helpers. Nothing in this file can read or change orders. */
 const keyRole=(()=>{try{return JSON.parse(atob(CFG.SB_KEY.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).role}catch(e){return ''}})();
@@ -227,7 +228,7 @@ const FIXW={suprem:'Supreme',sandwiche:'Sandwich',sandwiches:'Sandwich',bueger:'
 const stem=n=>String(n).replace(/[-\u2013]/g,' ').split(/\s+/).filter(w=>w&&!/^(original|spicy|mix|or)$/i.test(w)).map(w=>FIXW[w.toLowerCase()]||w).join(' ');
 const gkey=x=>x.category+'|'+stem(x.name).toLowerCase();
 const groupTitle=x=>ITEMS.filter(y=>gkey(y)===gkey(x)).length>1?stem(x.name):x.name;
-const imgOf=x=>{const u=String((CONF.images||{})[gkey(x)]||'');if(/^https:\/\/\S+$/i.test(u)&&u.length<600)return u;return x.category==='Drinks'&&(/m\.?\s*water|water/i.test(x.name||'')?'assets/drinks/water-aquafina.webp':/^pepsi$/i.test(x.name||'')?'assets/drinks/pepsi.webp':/^7\s*up$/i.test(x.name||'')?'assets/drinks/seven-up.webp':/^mirinda$/i.test(x.name||'')?'assets/drinks/mirinda.webp':/mountain\s*dew/i.test(x.name||'')?'assets/drinks/mountain-dew.webp':'')};
+const imgOf=x=>{const u=String((CONF.images||{})[gkey(x)]||'');if(/^https:\/\/\S+$/i.test(u)&&u.length<600)return u;if(x.category==='Drinks')return /m\.?\s*water|water/i.test(x.name||'')?'assets/drinks/water-aquafina.webp':/^pepsi$/i.test(x.name||'')?'assets/drinks/pepsi.webp':/^7\s*up$/i.test(x.name||'')?'assets/drinks/seven-up.webp':/^mirinda$/i.test(x.name||'')?'assets/drinks/mirinda.webp':/mountain\s*dew/i.test(x.name||'')?'assets/drinks/mountain-dew.webp':'';if(x.category==='Sandwiches'&&!/beef burger|steak/i.test(x.name||''))return (window.CC_PRODUCT_PHOTOS||{}).chickenSandwich||'';return ''};
 const EMO={'Kids Meals':'🧒','Combo Meals':'🍗','Snack Meals':'🍗','Sandwiches':'🥪','Sandwich Combos':'🍔','Side Orders':'🍟','Drinks':'🥤'};
 /* ---- customize window (flavor + approved extras). Pilot meals only; the owner controls both lists. ---- */
 const DEFAULT_CUSTOM=['Combo Meals|saving meal','Combo Meals|super meal','Combo Meals|ideal meal'];
