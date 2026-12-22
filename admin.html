@@ -474,8 +474,10 @@ function notify(id,waTab){
   };
   const greeting=en?'Hello '+o.nm+',':'مرحباً '+o.nm+'،';
   const orderLine=en?'Order number: '+o.i:'رقم الطلب: '+o.i;
-  const followLine=en?'To track your order, tap here 👇':'لمتابعة طلبك، اضغط هنا 👇';
-  const thanksLine=en?'Thank you for choosing Crispy Chicken ❤️':'شكراً لطلبك من Crispy Chicken ❤️';
+  const downEmoji=String.fromCodePoint(0x1F447); // U+1F447, source-file encoding safe
+  const heartEmoji=String.fromCodePoint(0x2764,0xFE0F); // U+2764 U+FE0F
+  const followLine=en?'To track your order, tap here '+downEmoji:'لمتابعة طلبك، اضغط هنا '+downEmoji;
+  const thanksLine=en?'Thank you for choosing Crispy Chicken '+heartEmoji:'شكراً لطلبك من Crispy Chicken '+heartEmoji;
   const reasonLine=o.s==='cancelled'&&o.r
     ?'\n'+(en?'Cancellation reason: ':'سبب الإلغاء: ')+o.r
     :'';
