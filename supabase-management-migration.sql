@@ -57,17 +57,46 @@ create policy "agent reads assigned orders" on public.orders for select to authe
 create or replace function public.agent_update_order_status(p_order_id uuid,p_status text,p_eta text default null)
 returns void language plpgsql security definer set search_path=public
 as $$
-declare current_history jsonb;
+declare
+ current_history jsonb;
+ current_status text;
+ current_type text;
+ allowed_next text;
 begin
  if auth.uid() is null or (auth.jwt()->'app_metadata'->>'role')<>'agent' then
   raise exception 'Agent access required';
  end if;
- if p_status not in ('received','preparing','ready','out','delivered') then
-  raise exception 'Invalid status';
+
+ select status,order_type,coalesce(status_history,'[]'::jsonb)
+ into current_status,current_type,current_history
+ from public.orders
+ where id=p_order_id and assigned_agent_id=auth.uid()
+ for update;
+
+ if not found then
+  raise exception 'Order not assigned to this agent';
  end if;
- select coalesce(status_history,'[]'::jsonb) into current_history from public.orders
- where id=p_order_id and assigned_agent_id=auth.uid() for update;
- if not found then raise exception 'Order not assigned to this agent'; end if;
+
+ if current_status='new' then
+  allowed_next:='received';
+ elsif current_status in ('received','confirmed') then
+  allowed_next:='preparing';
+ elsif current_status='preparing' then
+  allowed_next:='ready';
+ elsif current_status='ready' and current_type='pickup' then
+  allowed_next:='delivered';
+ elsif current_status='ready' then
+  allowed_next:='out';
+ elsif current_status='out' then
+  allowed_next:='delivered';
+ else
+  raise exception 'No further agent status changes are allowed';
+ end if;
+
+ if p_status<>allowed_next then
+  raise exception 'Invalid status transition: % -> %',current_status,p_status;
+ end if;
+
  update public.orders set status=p_status,
   status_history=current_history || jsonb_build_array(jsonb_build_array(p_status,(extract(epoch from now())*1000)::bigint)),
   eta=coalesce(nullif(p_eta,''),eta),updated_at=now()
