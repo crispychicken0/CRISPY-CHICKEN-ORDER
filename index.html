@@ -377,6 +377,18 @@ const liveOffers=()=>(CONF.offers||[]).filter(o=>offerState(o)==='live');
 function rebuild(){
   ITEMS=BASE.concat((CONF.items||[]).map(x=>({calories:null,variant:'',...x,custom:true})));
   ITEMS.forEach((x,i)=>{x.id=i;x.base=(CONF.prices&&CONF.prices[x.name]!=null)?+CONF.prices[x.name]:(x.custom?x.price:BASE[i]?BASE[i].price:x.price)});
+  // Customer-facing flavor variants share one price. Use the Original variant
+  // as the canonical price when present; otherwise use the first available variant.
+  const variantGroups=new Map();
+  ITEMS.filter(x=>x.variant&&['Original','Spicy','Mix'].includes(x.variant)).forEach(x=>{
+    const key=gkey(x);if(!variantGroups.has(key))variantGroups.set(key,[]);
+    variantGroups.get(key).push(x);
+  });
+  variantGroups.forEach(xs=>{
+    const canonical=xs.find(x=>x.variant==='Original')||xs[0];
+    const sharedPrice=canonical.base;
+    xs.forEach(x=>{x.base=sharedPrice});
+  });
   ADDONS=ITEMS.filter(x=>(x.category==='Side Orders'||x.category==='Drinks')&&shown(x));
 }
 function offerFor(x){return liveOffers().find(o=>o.pct>0&&(o.names||[]).includes(x.name))}
