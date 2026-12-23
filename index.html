@@ -377,6 +377,18 @@ const liveOffers=()=>(CONF.offers||[]).filter(o=>offerState(o)==='live');
 function rebuild(){
   ITEMS=BASE.concat((CONF.items||[]).map(x=>({calories:null,variant:'',...x,custom:true}))).concat(xItems());
   ITEMS.forEach((x,i)=>{x.id=i;x.base=(CONF.prices&&CONF.prices[x.name]!=null)?+CONF.prices[x.name]:(x.custom?x.price:BASE[i]?BASE[i].price:x.price)});
+  // Customer-facing flavor variants share one price. Use the Original variant
+  // as the canonical price when present; otherwise use the first available variant.
+  const variantGroups=new Map();
+  ITEMS.filter(x=>x.variant&&['Original','Spicy','Mix'].includes(x.variant)).forEach(x=>{
+    const key=gkey(x);if(!variantGroups.has(key))variantGroups.set(key,[]);
+    variantGroups.get(key).push(x);
+  });
+  variantGroups.forEach(xs=>{
+    const canonical=xs.find(x=>x.variant==='Original')||xs[0];
+    const sharedPrice=canonical.base;
+    xs.forEach(x=>{x.base=sharedPrice});
+  });
   ADDONS=ITEMS.filter(x=>(x.category==='Side Orders'||x.category==='Drinks')&&shown(x));
 }
 function offerFor(x){return liveOffers().find(o=>o.pct>0&&(o.names||[]).includes(x.name))}
@@ -385,8 +397,21 @@ const isHidden=x=>(CONF.hidden||[]).includes(x.name)||(!!x.draft&&!(CONF.show||[
 function shown(x){if(isHidden(x))return false;if(x.offer){const o=(CONF.offers||[]).find(z=>z.id===x.offer);return !!o&&offerState(o)==='live'}return true}
 const pricehtml=x=>{const p=pr(x);if(x.was>p)return `<span class="old">${money(x.was)}</span>${money(p)}`;return p<x.base?`<span class="old">${money(x.base)}</span>${money(p)}`:money(p)}
 async function fetchPublished(){
-  try{if(SB_READY){const r=await sbRest('menu_config?id=eq.1&select=data',{cache:'no-store'});if(r.ok){const j=await r.json();if(j[0]&&j[0].data&&Object.keys(j[0].data).length)return j[0].data}}}catch(e){}
-  try{const r=await fetch('menu-config.json?t='+Date.now(),{cache:'no-store'});if(r.ok)return await r.json()}catch(e){}
+  // Use the same Supabase menu_config source as the admin publisher.
+  // The SQL migration creates this table with public read + admin-only write.
+  try{
+    if(SB_READY){
+      const r=await sbRest('menu_config?id=eq.1&select=data',{cache:'no-store'});
+      if(r.ok){
+        const rows=await r.json();
+        if(Array.isArray(rows)&&rows[0]?.data&&typeof rows[0].data==='object')return rows[0].data;
+      } else if(r.status!==404) console.warn('Published menu could not be loaded:',r.status);
+    }
+  }catch(e){console.warn('Supabase menu unavailable; trying the versioned JSON fallback.',e)}
+  try{
+    const r=await fetch('./menu-config.json?t='+Date.now(),{cache:'no-store'});
+    if(r.ok){const data=await r.json();if(data&&typeof data==='object'&&!Array.isArray(data)&&Object.keys(data).length)return data;}
+  }catch(e){console.warn('Menu JSON fallback unavailable.',e)}
   return null;
 }
 async function loadConf(useDraft){
