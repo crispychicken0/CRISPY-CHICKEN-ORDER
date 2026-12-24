@@ -228,7 +228,18 @@ const FIXW={suprem:'Supreme',sandwiche:'Sandwich',sandwiches:'Sandwich',bueger:'
 const stem=n=>String(n).replace(/[-\u2013]/g,' ').split(/\s+/).filter(w=>w&&!/^(original|spicy|mix|or)$/i.test(w)).map(w=>FIXW[w.toLowerCase()]||w).join(' ');
 const gkey=x=>x.category+'|'+stem(x.name).toLowerCase();
 const groupTitle=x=>ITEMS.filter(y=>gkey(y)===gkey(x)).length>1?stem(x.name):x.name;
-const imgOf=x=>{const u=String((CONF.images||{})[gkey(x)]||'');if(/^https:\/\/\S+$/i.test(u)&&u.length<600)return u;if(x.category==='Drinks')return /m\.?\s*water|water/i.test(x.name||'')?'assets/drinks/water-aquafina.webp':/^pepsi$/i.test(x.name||'')?'assets/drinks/pepsi.webp':/^7\s*up$/i.test(x.name||'')?'assets/drinks/seven-up.webp':/^mirinda$/i.test(x.name||'')?'assets/drinks/mirinda.webp':/mountain\s*dew/i.test(x.name||'')?'assets/drinks/mountain-dew.webp':'';if((x.category==='Sandwiches'||x.category==='Sandwich Combos')&&!/beef/i.test(x.name||''))return (window.CC_PRODUCT_PHOTOS||{}).chickenSandwich||'';return ''};
+const sandwichPhoto=x=>{const n=(x.name||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  if(/twin.*beef|beef.*twin/.test(n))return 'assets/products/twin-beef-burger.webp';
+  if(/twin.*chicken|chicken.*twin/.test(n))return 'assets/products/twin-chicken-burger.webp';
+  if(/shawarma/.test(n))return 'assets/products/shawarma.webp';
+  if(/buffalo/.test(n))return 'assets/products/buffalo-sandwich.webp';
+  if(/suprem/.test(n))return 'assets/products/supreme-sandwich.webp';
+  if(/beef burger.*combo|combo.*beef burger/.test(n))return 'assets/products/beef-burger-combo.webp';
+  if(/chicken burger.*combo|combo.*chicken burger/.test(n))return 'assets/products/chicken-burger-combo.webp';
+  if(/beef burger|steak/.test(n))return 'assets/products/beef-burger.webp';
+  if(/chicken burger/.test(n))return 'assets/products/chicken-burger.webp';
+  return ''};
+const imgOf=x=>{const n=(x.name||'').toLowerCase();if(x.category==='Sandwiches'||x.category==='Sandwich Combos'){const sp=sandwichPhoto(x);if(sp)return sp;return /beef|steak/.test(n)?'':((window.CC_PRODUCT_PHOTOS||{}).chickenSandwich||'');}const u=String((CONF.images||{})[gkey(x)]||'');if(/^https:\/\/\S+$/i.test(u)&&u.length<600)return u;if(x.category==='Drinks')return /m\.?\s*water|water/i.test(x.name||'')?'assets/drinks/water-aquafina.webp':/^pepsi$/i.test(x.name||'')?'assets/drinks/pepsi.webp':/^7\s*up$/i.test(x.name||'')?'assets/drinks/seven-up.webp':/^mirinda$/i.test(x.name||'')?'assets/drinks/mirinda.webp':/mountain\s*dew/i.test(x.name||'')?'assets/drinks/mountain-dew.webp':'';return ''};
 const EMO={'Kids Meals':'🧒','Combo Meals':'🍗','Snack Meals':'🍗','Sandwiches':'🥪','Sandwich Combos':'🍔','Side Orders':'🍟','Drinks':'🥤'};
 /* ---- customize window (flavor + approved extras). Pilot meals only; the owner controls both lists. ---- */
 const DEFAULT_CUSTOM=['Combo Meals|saving meal','Combo Meals|super meal','Combo Meals|ideal meal'];
