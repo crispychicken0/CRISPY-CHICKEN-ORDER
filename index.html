@@ -354,14 +354,24 @@ const MEAL={"sauce": "data:image/webp;base64,UklGRvzXAABXRUJQVlA4IPDXAABwlgOdASp
 const HIDE_PRICE_MISMATCH=true; /* true = hide a photo when its printed price differs from the menu price */
 const MEALPH=[[/^mega meal/i,'mega',105],[/^strips family/i,'stripsfam',79],[/^rice meal/i,'rice',15],[/^snack sandwich/i,'sandsnack',15],[/^crispy snack/i,'crispysnack',0],[/^snack box/i,'snackbox',15]];
 const mealPhoto=x=>{for(const [re,k,p] of MEALPH){if(re.test(x.name||'')){if(HIDE_PRICE_MISMATCH&&p&&Number(x.price)!==p)return '';return MEAL[k]}}return ''};
+const sandwichPhoto=x=>{const n=(x.name||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  if(/twin.*beef|beef.*twin/.test(n))return 'assets/products/twin-beef-burger.webp';
+  if(/twin.*chicken|chicken.*twin/.test(n))return 'assets/products/twin-chicken-burger.webp';
+  if(/shawarma/.test(n))return 'assets/products/shawarma.webp';
+  if(/buffalo/.test(n))return 'assets/products/buffalo-sandwich.webp';
+  if(/suprem/.test(n))return 'assets/products/supreme-sandwich.webp';
+  if(/beef burger.*combo|combo.*beef burger/.test(n))return 'assets/products/beef-burger-combo.webp';
+  if(/chicken burger.*combo|combo.*chicken burger/.test(n))return 'assets/products/chicken-burger-combo.webp';
+  if(/beef burger|steak/.test(n))return 'assets/products/beef-burger.webp';
+  if(/chicken burger/.test(n))return 'assets/products/chicken-burger.webp';
+  return ''};
 const defPhoto=x=>{if(x.xmas)return /Super/.test(x.name)?XSUPER:XMEGA;const mp=mealPhoto(x);if(mp)return mp;const n=(x.name||'').toLowerCase(),c=x.category;
   if(c==='Side Orders')return /fries|potato/.test(n)?PHOTO.fries:'';
   if(c==='Drinks')return /m\.?\s*water|water/i.test(n)?'assets/drinks/water-aquafina.webp':/^pepsi$/i.test(n)?'assets/drinks/pepsi.webp':/^7\s*up$/i.test(n)?'assets/drinks/seven-up.webp':/^mirinda$/i.test(n)?'assets/drinks/mirinda.webp':/mountain\s*dew/i.test(n)?'assets/drinks/mountain-dew.webp':'';
-  if(c==='Sandwiches')return /beef burger|steak/i.test(n)?PHOTO.burger:((window.CC_PRODUCT_PHOTOS||{}).chickenSandwich||PHOTO.burger);
-  if(c==='Sandwich Combos')return /beef/i.test(n)?PHOTO.burger:((window.CC_PRODUCT_PHOTOS||{}).chickenSandwich||PHOTO.burger);
+  if(c==='Sandwiches'||c==='Sandwich Combos'){const sp=sandwichPhoto(x);if(sp)return sp;return /beef|steak/.test(n)?PHOTO.burger:((window.CC_PRODUCT_PHOTOS||{}).chickenSandwich||PHOTO.burger);}
   if(c==='Combo Meals'||c==='Snack Meals'||c==='Kids Meals')return /family|mega|ideal|super|economy/.test(n)?PHOTO.combo:PHOTO.family;
   return ''};
-const imgOf=x=>{const u=String((CONF.images||{})[gkey(x)]||'');return /^https:\/\/\S+$/i.test(u)&&u.length<600?u:defPhoto(x)};
+const imgOf=x=>{if(x.category==='Sandwiches'||x.category==='Sandwich Combos'){const sp=sandwichPhoto(x);if(sp)return sp;}const u=String((CONF.images||{})[gkey(x)]||'');return /^https:\/\/\S+$/i.test(u)&&u.length<600?u:defPhoto(x)};
 const EMO={'Kids Meals':'🧒','Combo Meals':'🍗','Snack Meals':'🍗','Sandwiches':'🥪','Sandwich Combos':'🍔','Side Orders':'🍟','Drinks':'🥤'};
 /* ---- customize window (flavor + approved extras). Pilot meals only; the owner controls both lists. ---- */
 const DEFAULT_CUSTOM=['Combo Meals|saving meal','Combo Meals|super meal','Combo Meals|ideal meal'];
