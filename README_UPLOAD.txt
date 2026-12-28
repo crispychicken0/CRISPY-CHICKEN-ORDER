@@ -31,7 +31,7 @@ Run these four SQL files in Supabase SQL Editor, in filename order:
 4. supabase/migrations/20261228000300_management_and_agent_portal.sql
    Creates branch management and the server-validated agent status RPC.
 
-The root file supabase-management-migration.sql is deprecated and now points to migration 4. Do not run the old unversioned script.
+The root file supabase-management-migration.sql is deprecated and now points to migration 4. Do not run the old unversioned script. After all four migrations, run supabase/VERIFY_AFTER_MIGRATIONS.sql and confirm the reported grants, policies, RPCs, columns and storage bucket.
 
 IMPORTANT
 - Migration 2 replaces all existing public.orders policies with an explicit access matrix: anonymous customers can INSERT only; admin users can SELECT/UPDATE/DELETE based on app_metadata.role=admin; delivery agents can SELECT only their assigned orders.
