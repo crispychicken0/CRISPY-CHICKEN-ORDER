@@ -627,8 +627,7 @@ async function saveOrder(o){
   const payload={order_number:o.i,tracking_token:o.tk,order_type:o.ty,customer_name:o.nm,customer_phone:o.ph,
     emirate:o.em||null,area:o.ar||null,address:o.ad||null,map_link:o.mp||null,notes:o.nt||null,
     payment_method:o.py,items:o.it,total:o.tot,language:o.lg||'ar',
-    marketing_consent:!!o.mc,marketing_consent_at:o.mc?new Date().toISOString():null,
-    marketing_consent_source:o.mc?'customer_checkout_v1':null};
+    marketing_consent:!!o.mc};
   const c=new AbortController(),timer=setTimeout(()=>c.abort(),12000);
   try{
     const r=await sbRest('orders',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(payload),signal:c.signal});
