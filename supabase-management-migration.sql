@@ -22,19 +22,19 @@ alter table public.branches enable row level security;
 alter table public.orders enable row level security;
 
 -- The customer and Admin pages already share this single JSON configuration row.
-do $
+do $$
 begin
  if to_regclass('public.menu_config') is null then
   raise exception 'public.menu_config must exist before applying the management migration';
  end if;
-end $;
+end $$;
 alter table public.menu_config enable row level security;
 revoke insert,update,delete on public.menu_config from anon;
 grant select on public.menu_config to anon,authenticated;
 grant insert,update on public.menu_config to authenticated;
 
 -- Replace any older menu_config policies with the intended public-read/admin-write model.
-do $
+do $$
 declare p record;
 begin
  for p in select policyname from pg_policies
@@ -42,7 +42,7 @@ begin
  loop
   execute format('drop policy if exists %I on public.menu_config',p.policyname);
  end loop;
-end $;
+end $$;
 create policy "public reads customer menu config" on public.menu_config
  for select to anon,authenticated using (true);
 create policy "admin manages customer menu config" on public.menu_config
