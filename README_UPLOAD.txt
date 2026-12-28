@@ -36,7 +36,7 @@ SUPABASE MIGRATIONS — ALREADY APPLIED TO CONNECTED PROJECT THROUGH MIGRATION 0
 PROPOSED NEXT MIGRATION — NOT YET APPLIED TO THE LIVE DATABASE
 7. supabase/migrations/20261228000600_secure_order_tracking_and_audit.sql
 
-Migration 006 adds a unique SHA-256 tracking hash column and anon-only hashed-token RPC; it keeps legacy raw-token lookup available for existing customer links. It also adds an admin-readable, customer-inaccessible order_status_events audit table, with a database trigger that records initial order creation and subsequent status transitions. Existing order records are preserved.
+Migration 006 enables pgcrypto, adds a unique SHA-256 tracking hash column and anon-only tracking RPC that hashes the raw token inside Postgres; it keeps legacy raw-token lookup available for existing customer links. It also adds an admin-readable, customer-inaccessible order_status_events audit table, with a database trigger that records initial order creation and subsequent status transitions. Existing order records are preserved.
 
 VERIFICATION
 - Existing checks: supabase/VERIFY_AFTER_MIGRATIONS.sql
