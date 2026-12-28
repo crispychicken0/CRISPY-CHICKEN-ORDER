@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /agent.html
+Disallow: /management.html
+Disallow: /loyalty.html
+Disallow: /reset-password.html
+
+Sitemap: https://crispychicken0.github.io/CRISPY-CHICKEN-ORDER/sitemap.xml
