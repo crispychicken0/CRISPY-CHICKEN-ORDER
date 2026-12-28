@@ -1,8 +1,10 @@
 /* Crispy Chicken PWA service worker.
-   Cache only public customer shell/static assets. Never cache Supabase,
-   order/tracking responses, admin pages, or URLs carrying query parameters. */
-const CACHE_NAME = "crispy-chicken-shell-v1";
-const APP_ROOT = new URL("./", self.registration.scope).href;
+   Cache only the public customer shell and same-origin static assets.
+   Never cache Supabase, order/tracking responses, admin pages, or query URLs. */
+const CACHE_NAME = "crispy-chicken-shell-v2";
+const CUSTOMER_ROOT = new URL("./", self.registration.scope);
+const CUSTOMER_INDEX = new URL("./index.html", self.registration.scope);
+const APP_ROOT = CUSTOMER_ROOT.href;
 const STATIC_PREFIX = new URL("./assets/", self.registration.scope).pathname;
 const FAVICON_PATH = new URL("./favicon.svg", self.registration.scope).pathname;
 
@@ -29,20 +31,25 @@ self.addEventListener("fetch", event => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.includes("/admin.html") || url.pathname.includes("/reset-password.html")) return;
+  if (url.pathname === new URL("./admin.html", self.registration.scope).pathname ||
+      url.pathname === new URL("./reset-password.html", self.registration.scope).pathname) return;
 
   if (request.mode === "navigate") {
-    const customerPath = new URL("./", self.registration.scope).pathname;
-    if (url.pathname !== customerPath && !url.pathname.endsWith("/index.html")) return;
+    const isCustomerDocument = url.pathname === CUSTOMER_ROOT.pathname || url.pathname === CUSTOMER_INDEX.pathname;
+    if (!isCustomerDocument) return;
+
     event.respondWith((async () => {
       try {
         const response = await fetch(request);
-        if (response.ok && !url.search && (url.pathname === new URL("./", self.registration.scope).pathname || url.pathname.endsWith("/index.html"))) {
+        if (response.ok && !url.search) {
           const cache = await caches.open(CACHE_NAME);
           await cache.put(APP_ROOT, response.clone());
         }
         return response;
       } catch (_) {
+        // Query-string routes (including order tracking) must never fall back
+        // to the cached menu shell, because that would hide the requested route.
+        if (url.search) return Response.error();
         const cache = await caches.open(CACHE_NAME);
         return (await cache.match(APP_ROOT)) || Response.error();
       }
