@@ -16,13 +16,13 @@ where schemaname='public' and tablename='orders'
 
 -- 2) New hashed-token RPC: anon only; authenticated and PUBLIC must not execute.
 select
-  has_function_privilege('anon','public.track_order_by_hash(text)','EXECUTE') as anon_can_track_by_hash,
-  has_function_privilege('authenticated','public.track_order_by_hash(text)','EXECUTE') as authenticated_can_track_by_hash,
+  has_function_privilege('anon','public.track_order_secure(text)','EXECUTE') as anon_can_track_by_hash,
+  has_function_privilege('authenticated','public.track_order_secure(text)','EXECUTE') as authenticated_can_track_by_hash,
   exists (
     select 1
     from pg_proc p
     cross join lateral aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a
-    where p.oid = 'public.track_order_by_hash(text)'::regprocedure
+    where p.oid = 'public.track_order_secure(text)'::regprocedure
       and a.grantee = 0
       and a.privilege_type = 'EXECUTE'
   ) as public_can_track_by_hash;
@@ -41,7 +41,7 @@ where schemaname='public' and tablename='order_status_events';
 -- 4) Trigger and function presence.
 select
   to_regclass('public.order_status_events') as audit_table,
-  to_regprocedure('public.track_order_by_hash(text)') as hashed_tracking_rpc,
+  to_regprocedure('public.track_order_secure(text)') as hashed_tracking_rpc,
   to_regprocedure('public.capture_order_status_event()') as audit_trigger_function,
   exists (
     select 1 from pg_trigger
