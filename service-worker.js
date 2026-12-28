@@ -32,6 +32,8 @@ self.addEventListener("fetch", event => {
   if (url.pathname.includes("/admin.html") || url.pathname.includes("/reset-password.html")) return;
 
   if (request.mode === "navigate") {
+    const customerPath = new URL("./", self.registration.scope).pathname;
+    if (url.pathname !== customerPath && !url.pathname.endsWith("/index.html")) return;
     event.respondWith((async () => {
       try {
         const response = await fetch(request);
