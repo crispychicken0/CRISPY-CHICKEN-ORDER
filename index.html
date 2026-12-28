@@ -614,10 +614,15 @@ function getLoc(){
 }
 function newId(d){const a='ABCDEFGHJKMNPQRSTUVWXYZ23456789',r=new Uint8Array(4);crypto.getRandomValues(r);return 'CC-'+String(d.getDate()).padStart(2,'0')+String(d.getMonth()+1).padStart(2,'0')+'-'+Array.from(r,x=>a[x%a.length]).join('')}
 function newTrackingToken(){const b=new Uint8Array(32);crypto.getRandomValues(b);return Array.from(b,x=>x.toString(16).padStart(2,'0')).join('')}
+async function hashTrackingToken(token){
+  const bytes=new TextEncoder().encode(token);
+  const digest=await crypto.subtle.digest('SHA-256',bytes);
+  return Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('');
+}
 /* The customer can only INSERT an order. The database rejects any read or edit from this page. */
 async function saveOrder(o){
   if(!SB_READY)return {ok:false,error:'Supabase is not configured'};
-  const payload={order_number:o.i,tracking_token:o.tk,order_type:o.ty,customer_name:o.nm,customer_phone:o.ph,
+  const payload={order_number:o.i,tracking_token_hash:o.tkHash,order_type:o.ty,customer_name:o.nm,customer_phone:o.ph,
     emirate:o.em||null,area:o.ar||null,address:o.ad||null,map_link:o.mp||null,notes:o.nt||null,
     payment_method:o.py,items:o.it,total:o.tot,language:o.lg||'ar'};
   const c=new AbortController(),timer=setTimeout(()=>c.abort(),12000);
@@ -628,12 +633,18 @@ async function saveOrder(o){
   }catch(e){return {ok:false,error:e.name==='AbortError'?'Connection timed out':(e.message||'Network error')}}
   finally{clearTimeout(timer)}
 }
-/* Tracking uses a random 256-bit capability token. The database returns status only. */
+/* New orders store only a SHA-256 digest. Legacy raw-token links remain supported. */
 async function loadSecureTrack(token){
   try{
-    const r=await sbRest('rpc/track_order',{method:'POST',body:JSON.stringify({p_token:token})});
+    const tokenHash=await hashTrackingToken(token);
+    let r=await sbRest('rpc/track_order_by_hash',{method:'POST',body:JSON.stringify({p_token_hash:tokenHash})});
     if(!r.ok)throw new Error('tracking_unavailable');
-    const p=await r.json();
+    let p=await r.json();
+    if(!p||!p.order_number){
+      r=await sbRest('rpc/track_order',{method:'POST',body:JSON.stringify({p_token:token})});
+      if(!r.ok)throw new Error('tracking_unavailable');
+      p=await r.json();
+    }
     if(!p||!p.order_number)throw new Error('not_found');
     return viewTrack({i:p.order_number,n:p.customer_name,y:p.order_type,m:Number(p.total)||0,s:p.status,h:Array.isArray(p.status_history)?p.status_history:[],e:p.eta||'',r:p.reason||'',lg:p.language||'ar'});
   }catch(e){
@@ -652,7 +663,9 @@ async function submitOrder(){
   if(!items.length){toast(X('السلة فارغة','Your cart is empty'));return}
   const map=d?(loc?`https://maps.google.com/?q=${loc.lat},${loc.lng}`:(form.ml||'')):'';
   const ts=Date.now(),id=newId(new Date(ts)),trackingToken=newTrackingToken();
-  const o={i:id,tk:trackingToken,t:ts,ty:form.ty,nm:form.nm,ph:phone,em:d?form.emirate:'',ar:d?form.ar:'',ad:d?form.ad:'',mp:map,nt:form.nt||'',py:form.pay,it:items,tot:orderTotal(),lg:lang};
+  let trackingTokenHash='';
+  try{trackingTokenHash=await hashTrackingToken(trackingToken)}catch(e){toast(X('تعذر إنشاء رابط متابعة آمن. حاول مرة أخرى.','Could not create a secure tracking link. Please try again.'));return}
+  const o={i:id,tk:trackingToken,tkHash:trackingTokenHash,t:ts,ty:form.ty,nm:form.nm,ph:phone,em:d?form.emirate:'',ar:d?form.ar:'',ad:d?form.ad:'',mp:map,nt:form.nt||'',py:form.pay,it:items,tot:orderTotal(),lg:lang};
   const lines=items.map(([n,q,p])=>{
     const item=ITEMS.find(x=>x.name===n);
     const label=lang==='ar'&&item?(nameAr(item)||n):n;
