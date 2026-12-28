@@ -17,6 +17,7 @@ create unique index if not exists orders_tracking_token_unique
 -- Keep the existing order RLS policies intact. Expected access matrix:
 -- anon: INSERT only; authenticated admin: SELECT/UPDATE/DELETE by app_metadata.role=admin.
 -- This migration deliberately does not drop or weaken any existing order policies.
+revoke all on table public.orders from anon, authenticated;
 grant insert on table public.orders to anon;
 grant select, update, delete on table public.orders to authenticated;
 
