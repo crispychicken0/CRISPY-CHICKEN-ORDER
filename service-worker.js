@@ -1,17 +1,23 @@
 /* Crispy Chicken PWA service worker.
    Cache only the public customer shell and same-origin static assets.
    Never cache Supabase, order/tracking responses, admin pages, or query URLs. */
-const CACHE_NAME = "crispy-chicken-shell-v2";
+const CACHE_NAME = "crispy-chicken-shell-v3";
 const CUSTOMER_ROOT = new URL("./", self.registration.scope);
 const CUSTOMER_INDEX = new URL("./index.html", self.registration.scope);
 const APP_ROOT = CUSTOMER_ROOT.href;
 const STATIC_PREFIX = new URL("./assets/", self.registration.scope).pathname;
 const FAVICON_PATH = new URL("./favicon.svg", self.registration.scope).pathname;
+const APP_STATIC_PATHS = new Set([
+  new URL("./manifest.webmanifest", self.registration.scope).pathname,
+  new URL("./pwa-icon.svg", self.registration.scope).pathname,
+  new URL("./pwa-icon.webp", self.registration.scope).pathname,
+  FAVICON_PATH
+]);
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    const urls = ["./", "./favicon.svg", "./assets/product-photos.js"];
+    const urls = ["./", "./manifest.webmanifest", "./favicon.svg", "./pwa-icon.svg", "./pwa-icon.webp", "./assets/product-photos.js"];
     await Promise.allSettled(urls.map(url => cache.add(url)));
     await self.skipWaiting();
   })());
@@ -57,7 +63,7 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  const isPublicStatic = url.pathname.startsWith(STATIC_PREFIX) || url.pathname === FAVICON_PATH;
+  const isPublicStatic = url.pathname.startsWith(STATIC_PREFIX) || APP_STATIC_PATHS.has(url.pathname);
   if (!isPublicStatic || url.search) return;
 
   event.respondWith((async () => {
