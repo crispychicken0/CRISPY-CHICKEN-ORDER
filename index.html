@@ -648,7 +648,7 @@ function viewMyOrders(){
   shell(`<h2>${X('طلباتي','My orders')}${xb('closeSheet()')}</h2>`+(my.length?my.map(m=>{
     const t=tr[m.i]||m,tY=t.y||m.ty,tk=t.tk||m.tk;
     const track=/^[a-f0-9]{64}$/i.test(tk||'')&&tk
-      ? `<button class="btn sm" onclick="location.hash='track='+${JSON.stringify(tk)};closeSheet()">${X('متابعة','Track')}</button>`
+      ? `<button class="btn sm" onclick="location.hash='track='+${JSON.stringify(tk)}">${X('متابعة','Track')}</button>`
       : '';
     return `<div class="line"><div class="t"><b dir="ltr">${esc(m.i)}</b><small>${fdate(m.t)} · ${money(m.tot)} ${AED()}</small></div><span class="pill s-${t.s||'new'}">${sn(t.s||'new',tY)}</span></div>${track?' <div class="acts">'+track+'</div>':''}`;
   }).join('')+`<p class="note">${X('تُحدَّث حالة الطلب عندما يرسل لك المطعم رابط المتابعة على واتساب. افتح الرابط لرؤية آخر حالة.','Status updates arrive when the restaurant sends you a tracking link on WhatsApp. Open the link to see the latest status.')}</p>`:`<p>${X('لا توجد طلبات.','No orders yet.')}</p>`));
