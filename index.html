@@ -604,6 +604,7 @@ function openCheckout(){
   <div class="acts"><button class="btn sm" onclick="getLoc()">📍 ${X('مشاركة موقعي الحالي','Share my location')}</button></div>
   <div class="f" style="margin:10px 0 0"><label for="ml">${X('أو الصق رابط موقعك من خرائط جوجل','Or paste your Google Maps link')}</label><input id="ml" dir="ltr" value="${esc(form.ml||'')}" placeholder="https://maps.google.com/..."></div></div>`:`<p class="note">${X('سيكون طلبك جاهزا للاستلام من الفرع. سنراسلك عند جاهزيته.','Your order will be ready for pickup at the branch. We will message you when it is ready.')}</p>`}
   <div class="f"><label for="nt">${X('ملاحظات (اختياري)','Notes (optional)')}</label><textarea id="nt" rows="2" placeholder="${X('مثال: بدون كولسلو، صوص زيادة','e.g. no coleslaw, extra sauce')}">${esc(form.nt||'')}</textarea></div>
+  <label class="adl" style="margin:10px 0;align-items:flex-start"><input type="checkbox" id="marketingConsent" style="margin-top:5px"><span>${X('أوافق على استلام عروض وأخبار Crispy Chicken عبر واتساب. يمكنني إلغاء الاشتراك في أي وقت.','I agree to receive Crispy Chicken offers and updates via WhatsApp. I can unsubscribe at any time.')}</span></label>
   <div class="f"><label for="pay">${X('طريقة الدفع','Payment')}</label><select id="pay"><option value="cash" ${form.pay==='cash'?'selected':''}>${X('نقدا عند الاستلام','Cash on delivery')}</option><option value="card" ${form.pay==='card'?'selected':''}>${X('بطاقة عند الاستلام','Card on delivery')}</option></select></div>
   <div class="line" style="border:0;padding:6px 0"><div class="t">${X('مجموع الأصناف','Items')}</div><b>${money(cartTotal())} ${AED()}</b></div>
   <div class="line" style="border:0;padding:6px 0"><div class="t">${X('رسوم التوصيل','Delivery fee')}</div><b>${d?money(DELIVERY_FEE)+' '+AED():X('بدون (استلام)','None (pickup)')}</b></div>
@@ -625,7 +626,9 @@ async function saveOrder(o){
   if(!SB_READY)return {ok:false,error:'Supabase is not configured'};
   const payload={order_number:o.i,tracking_token:o.tk,order_type:o.ty,customer_name:o.nm,customer_phone:o.ph,
     emirate:o.em||null,area:o.ar||null,address:o.ad||null,map_link:o.mp||null,notes:o.nt||null,
-    payment_method:o.py,items:o.it,total:o.tot,language:o.lg||'ar'};
+    payment_method:o.py,items:o.it,total:o.tot,language:o.lg||'ar',
+    marketing_consent:!!o.mc,marketing_consent_at:o.mc?new Date().toISOString():null,
+    marketing_consent_source:o.mc?'customer_checkout_v1':null};
   const c=new AbortController(),timer=setTimeout(()=>c.abort(),12000);
   try{
     const r=await sbRest('orders',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(payload),signal:c.signal});
@@ -658,7 +661,7 @@ async function submitOrder(){
   if(!items.length){toast(X('السلة فارغة','Your cart is empty'));return}
   const map=d?(loc?`https://maps.google.com/?q=${loc.lat},${loc.lng}`:(form.ml||'')):'';
   const ts=Date.now(),id=newId(new Date(ts)),trackingToken=newTrackingToken();
-  const o={i:id,tk:trackingToken,t:ts,ty:form.ty,nm:form.nm,ph:phone,em:d?form.emirate:'',ar:d?form.ar:'',ad:d?form.ad:'',mp:map,nt:form.nt||'',py:form.pay,it:items,tot:orderTotal(),lg:lang};
+  const o={i:id,tk:trackingToken,t:ts,ty:form.ty,nm:form.nm,ph:phone,em:d?form.emirate:'',ar:d?form.ar:'',ad:d?form.ad:'',mp:map,nt:form.nt||'',py:form.pay,it:items,tot:orderTotal(),lg:lang,mc:!!$('#marketingConsent')?.checked};
   const lines=items.map(([n,q,p])=>{
     const item=ITEMS.find(x=>x.name===n);
     const label=lang==='ar'&&item?(nameAr(item)||n):n;
