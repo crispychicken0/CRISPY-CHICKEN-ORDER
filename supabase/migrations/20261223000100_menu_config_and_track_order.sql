@@ -25,7 +25,7 @@ create table if not exists public.menu_config (
 );
 
 alter table public.menu_config enable row level security;
-revoke all on table public.menu_config from anon, authenticated;
+revoke all on table public.menu_config from public, anon, authenticated;
 grant select on table public.menu_config to anon, authenticated;
 grant insert, update on table public.menu_config to authenticated;
 
