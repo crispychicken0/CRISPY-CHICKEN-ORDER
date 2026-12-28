@@ -26,7 +26,7 @@ create index if not exists orders_assigned_agent_created_idx
 
 -- Replace legacy order policies with a small, explicit access matrix.
 alter table public.orders enable row level security;
-revoke all on table public.orders from anon, authenticated;
+revoke all on table public.orders from public, anon, authenticated;
 grant insert on table public.orders to anon;
 grant select, insert, update, delete on table public.orders to authenticated;
 
