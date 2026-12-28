@@ -1,25 +1,36 @@
-CRISPY CHICKEN — CUSTOMER WEBSITE FIX
+CRISPY CHICKEN — ORDERING INTEGRATION FIX
 
-FILES
-- index.html: customer ordering page only.
-- menu-config.json: public menu override file; currently empty so built-in menu data remains active.
-- assets/product-photos.js: optional product photo overrides.
-
-UPLOAD
-Upload these three files/folders to the ROOT of the GitHub Pages repository for:
+LIVE CUSTOMER WEBSITE
 https://crispychicken0.github.io/CRISPY-CHICKEN-ORDER/
-Do not upload this customer file as admin.html. Keep the staff dashboard separate.
 
-FIXES INCLUDED
-1. Customer tracking token is converted into a direct #track=... link.
-2. The link is shown on the successful order screen with a copy button.
-3. The link is included in the WhatsApp order message, using the approved Arabic wording on one line and the URL on the next.
-4. Removed the customer page's request to the absent public.menu_config table. It now reads menu-config.json and falls back to the built-in menu.
-5. Customer page still submits orders only; it does not read or update the orders table directly.
+PAGES
+- index.html: customer menu, checkout and secure order tracking.
+- admin.html: Supabase Auth-protected order operations and menu publishing.
+- agent.html: delivery-agent portal.
+- management.html: management overview.
+- reset-password.html: Supabase password recovery callback.
 
-IMPORTANT VERIFICATION REQUIRED BEFORE LIVE USE
-- The Supabase RPC public.track_order(p_token) must exist and return only the permitted tracking fields. This source file cannot create or verify the RPC or its database grants/RLS.
-- Confirm the Supabase publishable/anon key in CFG matches the active project. Never place service_role or sb_secret keys in this page.
-- Confirm delivery fee AED 5 is still approved; it remains unchanged from the source file.
-- This package does not include or modify admin.html, Supabase SQL, product prices, or the approved product catalogue.
-- Do not publish until a test order is saved successfully and its tracking URL loads from a separate browser/device.
+ORDERING FLOW
+1. Customer selects products and submits checkout.
+2. The customer page inserts one order row using the Supabase publishable key.
+3. Customer browser has no direct order SELECT, UPDATE or DELETE permission.
+4. A random 256-bit tracking token is saved with the order.
+5. The WhatsApp order message contains the approved tracking wording on one line and the tracking URL on the next.
+6. The customer success screen also provides a direct tracking link.
+7. Admin status updates are protected by Supabase Auth + app_metadata.role=admin.
+8. When status becomes Confirmed, confirmed_at is recorded.
+
+SUPABASE MIGRATION
+Run this file in Supabase SQL Editor for an existing project:
+supabase/migrations/20261228000200_order_tracking_columns.sql
+
+The earlier migration
+supabase/migrations/20261223000100_menu_config_and_track_order.sql
+was also updated so a fresh project receives the required columns before the tracking RPC is created.
+
+IMPORTANT
+- The forward migration preserves existing orders RLS policies. Verify the policy matrix after running it: anon INSERT only; authenticated admin SELECT/UPDATE/DELETE only when app_metadata.role=admin.
+- The tracking RPC must remain executable for anon/authenticated and return only the permitted tracking fields.
+- Never put service_role or sb_secret keys in browser files.
+- The Supabase migration has not been run by this GitHub change. Database changes require running the SQL in Supabase.
+- Do not merge/publish until a real test order saves, its tracking link opens in a separate browser, admin login works, and admin status updates persist.
