@@ -3,6 +3,19 @@
 
 begin;
 
+-- Required by customer checkout, private tracking and admin operations.
+-- Additive and safe to re-run; preserves existing orders and policies.
+alter table public.orders
+  add column if not exists tracking_token text,
+  add column if not exists status_history jsonb not null default '[]'::jsonb,
+  add column if not exists eta text,
+  add column if not exists reason text,
+  add column if not exists confirmed_at timestamptz;
+
+create unique index if not exists orders_tracking_token_unique
+  on public.orders (tracking_token)
+  where tracking_token is not null;
+
 -- One shared published menu document. Customers may read it; only admins may write it.
 create table if not exists public.menu_config (
   id integer primary key,
