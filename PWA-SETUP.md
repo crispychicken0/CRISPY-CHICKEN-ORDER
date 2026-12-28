@@ -4,7 +4,8 @@ The customer ordering page is installable from the existing GitHub Pages URL. Th
 
 ## Files
 - `manifest.webmanifest`: app name, standalone display, theme and project-relative URL scope.
-- `service-worker.js`: offline shell/static-asset cache, including the public manifest and app icons.\n- `pwa-icon.svg` and `pwa-icon.webp`: the supplied Crispy Chicken chef image in vector-wrapper and raster WebP formats for browsers that support each icon format.
+- `service-worker.js`: offline shell/static-asset cache, including the public manifest and app icons.
+- `pwa-icon.svg` and `pwa-icon.webp`: the supplied Crispy Chicken chef image in vector-wrapper and raster WebP formats for browsers that support each icon format.
 - `index.html`: PWA metadata, install prompt handling and service-worker registration.
 
 ## Safety boundaries
