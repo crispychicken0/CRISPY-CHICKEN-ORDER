@@ -18,7 +18,14 @@ where schemaname='public' and tablename='orders'
 select
   has_function_privilege('anon','public.track_order_by_hash(text)','EXECUTE') as anon_can_track_by_hash,
   has_function_privilege('authenticated','public.track_order_by_hash(text)','EXECUTE') as authenticated_can_track_by_hash,
-  has_function_privilege('public','public.track_order_by_hash(text)','EXECUTE') as public_can_track_by_hash;
+  exists (
+    select 1
+    from pg_proc p
+    cross join lateral aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a
+    where p.oid = 'public.track_order_by_hash(text)'::regprocedure
+      and a.grantee = 0
+      and a.privilege_type = 'EXECUTE'
+  ) as public_can_track_by_hash;
 
 -- 3) Status audit table: admin read only, no customer access.
 select
