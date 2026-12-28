@@ -25,7 +25,7 @@ button:disabled{opacity:.4}.big{font-size:44px;font-weight:900;text-align:center
 <form id="login"><label for="em">البريد</label><input id="em" type="email" required autocomplete="username" dir="ltr">
 <label for="pw">كلمة المرور</label><input id="pw" type="password" required autocomplete="current-password" dir="ltr"><button>دخول</button></form>
 <div id="staff" hidden>
-<div style="display:flex;gap:8px;align-items:center;justify-content:space-between"><h2>استبدال المكافأة</h2><button type="button" id="logout" style="width:auto;margin:0;padding:8px 16px;background:#555">تسجيل الخروج</button></div><form id="find"><label for="ph">رقم جوال العميل</label><input id="ph" inputmode="tel" required dir="ltr" placeholder="05XXXXXXXX"><button>ابحث</button></form>
+<h2>استبدال المكافأة</h2><form id="find"><label for="ph">رقم جوال العميل</label><input id="ph" inputmode="tel" required dir="ltr" placeholder="05XXXXXXXX"><button>ابحث</button></form>
 <div id="found"></div>
 <h2 style="margin-top:20px">الإعدادات</h2><form id="set">
 <label><input type="checkbox" id="on"> تشغيل نظام الولاء</label>
@@ -60,12 +60,7 @@ $('check').onclick=e=>run(e.target,async()=>{
 $('login').onsubmit=e=>{e.preventDefault();run(e.submitter,async()=>{
  const s=await api('/auth/v1/token?grant_type=password',{email:$('em').value,password:$('pw').value});token=s.access_token;
  try{const d=await rpc('loyalty_admin_get',{});fill(d.settings)}catch(x){token='';throw x}
- $('pw').value='';$('login').hidden=true;$('staff').hidden=false;startIdle()})};
-let idleTimer=0;const IDLE_MS=20*60*1000;
-function logout(){token='';clearTimeout(idleTimer);$('staff').hidden=true;$('login').hidden=false;$('pw').value='';$('found').innerHTML='';say('تم تسجيل الخروج · Signed out')}
-function startIdle(){clearTimeout(idleTimer);idleTimer=setTimeout(logout,IDLE_MS)}
-['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{if(token)startIdle()},{passive:true}));
-$('logout').onclick=logout;
+ $('pw').value='';$('login').hidden=true;$('staff').hidden=false})};
 function fill(s){$('on').checked=s.enabled;$('rate').value=s.aed_per_point;$('need').value=s.reward_points;$('rw').value=s.reward_text;$('mx').value=s.max_points_per_order}
 async function show(phone){
  const d=await rpc('loyalty_admin_get',{p_phone:phone}),s=d.settings;
