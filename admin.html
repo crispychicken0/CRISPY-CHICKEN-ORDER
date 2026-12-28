@@ -353,10 +353,10 @@ function normOrder(r){
     nm:S(r.customer_name,80),ph:S(r.customer_phone,20).replace(/\D/g,''),em:S(r.emirate,40),ar:S(r.area,120),
     ad:S(r.address,250),mp:/^https?:\/\//i.test(mp)?mp:'',nt:S(r.notes,500),py:r.payment_method==='card'?'card':'cash',
     it:(Array.isArray(r.items)?r.items:[]).slice(0,60).map(x=>Array.isArray(x)?[S(x[0],120),Math.max(0,Math.min(99,parseInt(x[1])||0)),N(x[2])]:['',0,0]),
-    tot:N(r.total),lg:r.language==='en'?'en':'ar',s:hasST(r.status)?r.status:'new',h:h.length?h:[['new',t]],e:S(r.eta,60),r:S(r.reason,300)};
+    tot:N(r.total),lg:r.language==='en'?'en':'ar',s:hasST(r.status)?r.status:'new',h:h.length?h:[['new',t]],e:S(r.eta,60),r:S(r.reason,300),ca:r.confirmed_at||null};
 }
 async function loadOrders(){
-  const {data,error}=await sb.from('orders').select('id,order_number,tracking_token,created_at,status,order_type,customer_name,customer_phone,emirate,area,address,map_link,notes,payment_method,items,total,language,status_history,eta,reason').order('created_at',{ascending:false}).limit(500);
+  const {data,error}=await sb.from('orders').select('id,order_number,tracking_token,created_at,status,order_type,customer_name,customer_phone,emirate,area,address,map_link,notes,payment_method,items,total,language,status_history,eta,reason,confirmed_at').order('created_at',{ascending:false}).limit(500);
   if(error){toast(X('تعذر تحميل الطلبات: ','Could not load orders: ')+error.message);return false}
   const fresh=(data||[]).map(normOrder).filter(o=>o.i);
   const skipped=(data||[]).length-fresh.length;if(skipped>0)console.warn('Skipped '+skipped+' order(s) with an invalid order number');
@@ -457,7 +457,9 @@ async function setStatus(id,s,reason){
   if(!allowed){toast(X('يجب تحديث حالة الطلب بالتسلسل الصحيح','Move the order through the next valid status'));return}
   const waTab=window.open('about:blank','_blank');
   const nextHistory=[...(o.h||[]),[s,Date.now()]];
-  const {error}=await sb.from('orders').update({status:s,status_history:nextHistory,reason:reason||o.r||'',updated_at:new Date().toISOString()}).eq('order_number',id);
+  const patch={status:s,status_history:nextHistory,reason:reason||o.r||'',updated_at:new Date().toISOString()};
+  if(s==='confirmed'&&!o.ca)patch.confirmed_at=new Date().toISOString();
+  const {error}=await sb.from('orders').update(patch).eq('order_number',id);
   if(error){if(waTab)waTab.close();toast(X('لم يتم حفظ تغيير الحالة: ','Status was not saved: ')+error.message);return}
   o.s=s;o.h=nextHistory;if(reason)o.r=reason;
   viewAdmin();notify(id,waTab);
