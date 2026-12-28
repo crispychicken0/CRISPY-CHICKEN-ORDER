@@ -2,7 +2,12 @@
 -- Review this migration before running it in Supabase SQL Editor.
 begin;
 alter table public.orders add column if not exists assigned_agent_id uuid references auth.users(id) on delete set null;
+alter table public.orders add column if not exists tracking_token text;
+alter table public.orders add column if not exists status_history jsonb not null default '[]'::jsonb;
+alter table public.orders add column if not exists eta text;
+alter table public.orders add column if not exists reason text;
 create index if not exists orders_assigned_agent_created_idx on public.orders(assigned_agent_id,created_at desc);
+create unique index if not exists orders_tracking_token_uidx on public.orders(tracking_token) where tracking_token is not null;
 
 -- Product catalogue, prices, photos and timed offers remain in the existing
 -- public.menu_config row (id=1), which is shared by index.html and admin.html.
@@ -105,6 +110,73 @@ end; $$;
 revoke all on function public.agent_update_order_status(uuid,text,text) from public,anon;
 grant execute on function public.agent_update_order_status(uuid,text,text) to authenticated;
 grant select,insert,update,delete on public.branches to authenticated;
+
+create or replace function public.track_order(p_token text)
+returns table(
+ order_number text,
+ customer_name text,
+ order_type text,
+ total numeric,
+ status text,
+ status_history jsonb,
+ eta text,
+ reason text,
+ language text
+) language plpgsql security definer set search_path=public
+as $$
+begin
+ if p_token is null or p_token !~ '^[a-f0-9]{64}$' then
+  raise exception 'Invalid tracking token';
+ end if;
+
+ return query
+ select o.order_number,o.customer_name,o.order_type,o.total,o.status,
+        coalesce(o.status_history,'[]'::jsonb),o.eta,o.reason,o.language
+ from public.orders o
+ where o.tracking_token=p_token;
+end;
+$$;
+revoke all on function public.track_order(text) from public;
+grant execute on function public.track_order(text) to anon,authenticated;
+
+insert into storage.buckets (id,name,public,file_size_limit,allowed_mime_types)
+values ('menu-images','menu-images',true,15728640,array['image/jpeg','image/png','image/webp'])
+on conflict (id) do update set
+ public=excluded.public,
+ file_size_limit=excluded.file_size_limit,
+ allowed_mime_types=excluded.allowed_mime_types;
+
+drop policy if exists "public reads menu images" on storage.objects;
+create policy "public reads menu images" on storage.objects
+ for select to public using (bucket_id='menu-images');
+
+drop policy if exists "admin uploads menu images" on storage.objects;
+create policy "admin uploads menu images" on storage.objects
+ for insert to authenticated
+ with check (
+  bucket_id='menu-images'
+  and (auth.jwt()->'app_metadata'->>'role')='admin'
+ );
+
+drop policy if exists "admin updates menu images" on storage.objects;
+create policy "admin updates menu images" on storage.objects
+ for update to authenticated
+ using (
+  bucket_id='menu-images'
+  and (auth.jwt()->'app_metadata'->>'role')='admin'
+ )
+ with check (
+  bucket_id='menu-images'
+  and (auth.jwt()->'app_metadata'->>'role')='admin'
+ );
+
+drop policy if exists "admin deletes menu images" on storage.objects;
+create policy "admin deletes menu images" on storage.objects
+ for delete to authenticated
+ using (
+  bucket_id='menu-images'
+  and (auth.jwt()->'app_metadata'->>'role')='admin'
+ );
 commit;
 
 -- IMPORTANT:
