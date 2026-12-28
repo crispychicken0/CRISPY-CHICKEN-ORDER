@@ -414,11 +414,12 @@ async function boot(){
 const orders=()=>ORD;
 let filter='active',atab='orders',itemQ='';
 const admHead=()=>`<header class="top"><div class="wrap"><img src="${LOGO}" alt=""><h1>${CFG.BRAND}<small>${X('لوحة الإدارة','Admin')}</small></h1>${langBtn()}<button class="lang" onclick="toggleSound()" title="${X('تنبيه صوتي للطلبات الجديدة','Sound alert for new orders')}">${SOUND?'🔔':'🔕'}</button><button class="hbtn" onclick="logout()">${X('خروج','Sign out')}</button></div></header>`;
-const admTabs=()=>`<div style="display:flex;gap:6px;overflow-x:auto;padding:14px 0 4px">${[['orders',X('الطلبات','Orders')],['menu',X('الأسعار والأصناف','Prices & items')],['offers',X('العروض','Offers')]].map(([k,a])=>`<button class="tab ${atab===k?'on':''}" onclick="atab='${k}';viewAdmin()">${a}</button>`).join('')}</div>`;
+const admTabs=()=>`<div style="display:flex;gap:6px;overflow-x:auto;padding:14px 0 4px">${[['orders',X('الطلبات','Orders')],['menu',X('الأسعار والأصناف','Prices & items')],['offers',X('العروض','Offers')],['marketing',X('مركز التسويق','Marketing Center')]].map(([k,a])=>`<button class="tab ${atab===k?'on':''}" onclick="atab='${k}';viewAdmin()">${a}</button>`).join('')}</div>`;
 function viewAdmin(){
   if(!IS_ADMIN)return viewLogin();
   if(atab==='menu')return adminMenu();
   if(atab==='offers')return adminOffers();
+  if(atab==='marketing')return adminMarketing();
   const l=orders();
   const isOpen=o=>!['delivered','cancelled'].includes(o.s);
   const shown=l.filter(o=>filter==='all'||(filter==='active'?isOpen(o):o.s===filter));
@@ -521,6 +522,65 @@ async function publishConf(){
   toast(X('تم النشر. العملاء يرون التعديلات الآن.','Published. Customers see the changes now.'));viewAdmin();
 }
 function resetConf(){try{localStorage.removeItem('cc_cfg_draft')}catch(e){}CONF=JSON.parse(JSON.stringify({...EMPTY,...(PUBLISHED||{})}));rebuild();viewAdmin()}
+
+/* ===== CRISPY MARKETING CENTER: consent-gated WhatsApp campaigns ===== */
+let marketingQuery='';
+async function adminMarketing(){
+  if(!IS_ADMIN)return viewLogin();
+  const [cr,pr]=await Promise.all([
+    sb.from('marketing_contacts').select('id,phone,customer_name,preferred_language,consent_status,consent_at,consent_source,opted_out_at,last_order_at').order('last_order_at',{ascending:false}).limit(500),
+    sb.from('marketing_campaigns').select('id,name,message_ar,message_en,status,created_at,scheduled_at').order('created_at',{ascending:false}).limit(100)
+  ]);
+  if(cr.error||pr.error){$('#app').innerHTML=admHead()+'<main class="wrap">'+admTabs()+'<div class="panel">تعذر تحميل مركز التسويق: '+esc((cr.error||pr.error).message)+'</div></main>';return}
+  const contacts=cr.data||[],campaigns=pr.data||[];
+  const opted=contacts.filter(x=>x.consent_status==='opted_in').length;
+  const optedOut=contacts.filter(x=>x.consent_status==='opted_out').length;
+  const q=marketingQuery.trim().toLowerCase();
+  const filtered=contacts.filter(x=>!q||String(x.customer_name||'').toLowerCase().includes(q)||x.phone.includes(q));
+  $('#app').innerHTML=admHead()+`<main class="wrap">${admTabs()}
+    <div class="stats">
+      <div class="stat"><b>${contacts.length}</b>${X('إجمالي جهات الاتصال','Total contacts')}</div>
+      <div class="stat"><b>${opted}</b>${X('موافقون على التسويق','Consented')}</div>
+      <div class="stat"><b>${optedOut}</b>${X('ألغوا الاشتراك','Opted out')}</div>
+      <div class="stat"><b>${contacts.length-opted-optedOut}</b>${X('دون موافقة','No consent')}</div>
+    </div>
+    <div class="panel">
+      <h3 style="margin-top:0">📣 ${X('إنشاء حملة واتساب','Create WhatsApp campaign')}</h3>
+      <p class="note">${X('اكتب الرسالة باللغتين. تُحفظ الحملة كمسودة فقط حتى ربط WhatsApp Business Platform واعتماد قالب الرسائل. لا يتم إرسال أي رسالة من هذه الصفحة حالياً.','Create both language versions. Campaigns are saved as drafts until WhatsApp Business Platform is connected and message templates are approved. This page does not send messages yet.')}</p>
+      ${fld('mc-name',X('اسم الحملة','Campaign name'),'')}
+      <div class="f"><label for="mc-ar">الرسالة بالعربية</label><textarea id="mc-ar" rows="4" placeholder="اكتب الرسالة العربية"></textarea></div>
+      <div class="f"><label for="mc-en">English message</label><textarea id="mc-en" rows="4" dir="ltr" placeholder="Write the English message"></textarea></div>
+      <button class="btn sm" onclick="saveMarketingCampaign()">${X('حفظ كمسودة','Save draft')}</button>
+    </div>
+    <div class="panel">
+      <h3 style="margin-top:0">${X('الحملات السابقة','Campaign history')}</h3>
+      ${campaigns.length?campaigns.map(c=>`<div class="line"><div class="t"><b>${esc(c.name)}</b><small>${esc(c.status)} · ${fdate(Date.parse(c.created_at)||Date.now())}</small></div><span class="pill">${esc(c.status)}</span></div>`).join(''):`<p class="note">${X('لا توجد حملات حتى الآن.','No campaigns yet.')}</p>`}
+    </div>
+    <div class="panel">
+      <h3 style="margin-top:0">${X('قاعدة العملاء والموافقات','Customer contacts & consent')}</h3>
+      <input style="width:100%;border:2px solid var(--line);border-radius:10px;padding:10px" placeholder="${X('ابحث بالاسم أو رقم الهاتف','Search name or phone')}" value="${esc(marketingQuery)}" oninput="marketingQuery=this.value;adminMarketing()">
+      <p class="note">${X('الأرقام القديمة مستوردة بحالة «دون موافقة» ولا يمكن استهدافها. الموافقة تسجل من اختيار العميل في صفحة الطلب.','Historical phone numbers are imported as “No consent” and cannot be targeted. Consent is recorded from the customer’s checkout choice.')}</p>
+      ${filtered.map(c=>`<div class="line"><div class="t"><b>${esc(c.customer_name||'—')} · <span dir="ltr">${esc(c.phone)}</span></b><small>${c.preferred_language==='en'?'English':'العربية'} · ${c.consent_status==='opted_in'?X('موافق','Consented'):c.consent_status==='opted_out'?X('إلغاء اشتراك','Opted out'):X('دون موافقة','No consent')}</small></div>
+      ${c.consent_status!=='opted_out'?'<button class="btn sm alt" onclick="marketingOptOut(\''+c.id+'\')">'+X('إلغاء التسويق','Opt out')+'</button>':'<span class="pill">'+X('موقوف','Suppressed')+'</span>'}</div>`).join('')||`<p class="note">${X('لا توجد نتائج.','No results.')}</p>`}
+    </div>
+    <div class="panel"><b>${X('حالة الإرسال','Sending status')}</b><p class="note">${X('الإرسال الجماعي متوقف عمداً حتى إضافة بيانات اعتماد WhatsApp Business API وتفعيل رابط إلغاء الاشتراك وقوالب Meta المعتمدة.','Bulk sending is intentionally disabled until WhatsApp Business API credentials, an unsubscribe endpoint, and approved Meta templates are configured.')}</p></div>
+  </main>`;
+}
+async function saveMarketingCampaign(){
+  const name=$('#mc-name').value.trim(),ar=$('#mc-ar').value.trim(),en=$('#mc-en').value.trim();
+  if(!name||(!ar&&!en)){toast(X('أدخل اسم الحملة ورسالة واحدة على الأقل','Enter a campaign name and at least one message'));return}
+  const {data:{user}}=await sb.auth.getUser();
+  const {error}=await sb.from('marketing_campaigns').insert({name,message_ar:ar,message_en:en,status:'draft',created_by:user?.id||null});
+  if(error){toast(X('تعذر حفظ المسودة: ','Could not save draft: ')+error.message);return}
+  toast(X('تم حفظ الحملة كمسودة','Campaign saved as draft'));marketingQuery='';adminMarketing();
+}
+async function marketingOptOut(id){
+  if(!confirm(X('تأكيد إيقاف الرسائل التسويقية لهذا العميل؟','Stop marketing messages for this contact?')))return;
+  const {error}=await sb.from('marketing_contacts').update({consent_status:'opted_out',opted_out_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq('id',id);
+  if(error){toast(X('تعذر تحديث حالة الاشتراك: ','Could not update consent: ')+error.message);return}
+  toast(X('تم إيقاف التسويق لهذا الرقم','Marketing suppressed for this number'));adminMarketing();
+}
+
 function adminMenu(){
   const qq=itemQ.toLowerCase();
   const list=ITEMS.filter(x=>!qq||(x.name+(nameAr(x))+x.description).toLowerCase().includes(qq));
