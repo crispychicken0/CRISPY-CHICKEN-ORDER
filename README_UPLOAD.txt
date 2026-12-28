@@ -27,6 +27,7 @@ The connected Supabase project has already received these five migrations succes
 3. supabase/migrations/20261228000200_order_tracking_columns.sql
 4. supabase/migrations/20261228000300_management_and_agent_portal.sql
 5. supabase/migrations/20261228000400_order_access_hardening.sql
+6. supabase/migrations/20261228000500_public_token_rpc_scope.sql
 
 Migration 5 removes authenticated customer-side order INSERT, leaving customer INSERT access only to the anon role; it optimizes the role policies, revokes client execution of the internal RLS event-trigger helper, and removes one duplicate index. Do not re-run the old root supabase-management-migration.sql.
 
