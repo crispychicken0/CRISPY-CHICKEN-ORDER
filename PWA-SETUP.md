@@ -4,7 +4,7 @@ The customer ordering page is installable from the existing GitHub Pages URL. Th
 
 ## Files
 - `manifest.webmanifest`: app name, standalone display, theme and project-relative URL scope.
-- `service-worker.js`: offline shell/static-asset cache.
+- `service-worker.js`: offline shell/static-asset cache, including the public manifest and app icons.\n- `pwa-icon.svg` and `pwa-icon.webp`: the supplied Crispy Chicken chef image in vector-wrapper and raster WebP formats for browsers that support each icon format.
 - `index.html`: PWA metadata, install prompt handling and service-worker registration.
 
 ## Safety boundaries
@@ -15,7 +15,7 @@ The customer ordering page is installable from the existing GitHub Pages URL. Th
 
 ## Install
 - Android / desktop Chromium: open the customer website and use the browser's Install app option (or the in-page Install app button when offered).
-- iPhone / iPad: open the website in Safari, tap Share, then Add to Home Screen.
+- iPhone / iPad: open the website in Safari, tap Share, then Add to Home Screen. The page uses the manifest icon (there is deliberately no SVG `apple-touch-icon` override, which older iOS Safari versions may ignore). Verify the displayed icon on the target iPhone/iOS version during acceptance testing.
 
 ## Validation before release
 1. Open the customer URL over HTTPS and confirm the manifest loads.
