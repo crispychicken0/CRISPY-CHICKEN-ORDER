@@ -70,7 +70,10 @@ function mark(k){if(done.has(k))return;done.add(k);store.set('cw_done',[...done]
 const ext=(h,t,c)=>`<a class="btn ${c||''}" href="${h}" target="_blank" rel="noopener">${t}</a>`;
 const maps=n=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('Crispy Chicken '+n+' UAE');
 function offers(){
- const day=new Date().toLocaleDateString('en-US',{weekday:'short',timeZone:'Asia/Dubai'}),L=[];
+ const now=Date.now(),day=new Date().toLocaleDateString('en-US',{weekday:'short',timeZone:'Asia/Dubai'}),L=[];
+ if(now>=Date.parse('2026-12-23T00:00:00+04:00')&&now<Date.parse('2026-12-27T00:00:00+04:00')){
+  L.push([T('سوبر ميل الكريسماس','Christmas Super Meal'),39,T('8 قطع. ينتهي منتصف ليل 26 ديسمبر','8 pcs. Ends midnight, 26 December'),0]);
+  L.push([T('ميجا ميل الكريسماس','Christmas Mega Meal'),89,T('20 قطعة. ينتهي منتصف ليل 26 ديسمبر','20 pcs. Ends midnight, 26 December'),0])}
  if(day==='Mon'||day==='Tue'){
   L.push([T('الوجبة الذهبية','Golden Meal'),10,T('4 قطع، الطلب بالاتصال','4 pcs, order by phone'),1]);
   L.push([T('12 قطعة','12 pieces'),32,T('الطلب بالاتصال','Order by phone'),1])}
