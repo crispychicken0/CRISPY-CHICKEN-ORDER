@@ -3,6 +3,20 @@
 
 begin;
 
+-- The tracking RPC below references these fields. Add them before the function
+-- is parsed so a clean migration run succeeds even on the original orders schema.
+alter table public.orders
+  add column if not exists tracking_token text,
+  add column if not exists status_history jsonb not null default '[]'::jsonb,
+  add column if not exists eta text,
+  add column if not exists reason text,
+  add column if not exists confirmed_at timestamptz,
+  add column if not exists assigned_agent_id uuid references auth.users(id) on delete set null;
+
+create unique index if not exists orders_tracking_token_unique
+  on public.orders (tracking_token)
+  where tracking_token is not null;
+
 -- One shared published menu document. Customers may read it; only admins may write it.
 create table if not exists public.menu_config (
   id integer primary key,
