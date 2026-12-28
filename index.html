@@ -3,13 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://fqekkciiqjjqleaymqer.supabase.co wss://fqekkciiqjjqleaymqer.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://fqekkciiqjjqleaymqer.supabase.co wss://fqekkciiqjjqleaymqer.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; manifest-src 'self'; worker-src 'self'">
 <meta name="referrer" content="no-referrer">
 
 <title>Crispy Chicken Order</title>
 <meta name="theme-color" content="#c51f2b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="application-name" content="Crispy Chicken">
+<link rel="manifest" href="./manifest.webmanifest">
 <meta name="description" content="Order Crispy Chicken meals, sandwiches and drinks online, or track an existing order.">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-title" content="Crispy Chicken">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Lalezari&display=swap">
 <style>
 
@@ -953,6 +959,53 @@ h3.cat{font-size:28px}
     scrollTo(0,t.getBoundingClientRect().top+scrollY-offset()-6);
     mark(c,true);
   };
+})();
+</script>
+
+<script>
+/* Crispy Chicken installable app (PWA). Customer page only. */
+(()=> {
+  if (!('serviceWorker' in navigator)) return;
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js', {scope:'./'})
+      .catch(err => console.warn('App offline support could not start:', err));
+  });
+})();
+(()=> {
+  let installPrompt = null;
+  const isArabic = () => (document.documentElement.lang || '').toLowerCase().startsWith('ar');
+  const standalone = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+  function addInstallButton() {
+    if (standalone() || document.getElementById('cc-pwa-install')) return;
+    const wrap = document.querySelector('header.top .wrap');
+    if (!wrap) return;
+    const b = document.createElement('button');
+    b.id = 'cc-pwa-install'; b.type = 'button'; b.className = 'hbtn';
+    b.style.cssText = 'white-space:nowrap;min-height:36px';
+    b.textContent = isArabic() ? 'تثبيت التطبيق' : 'Install app';
+    b.addEventListener('click', async () => {
+      if (installPrompt) {
+        installPrompt.prompt();
+        try { await installPrompt.userChoice; } catch (_) {}
+        installPrompt = null; b.remove();
+      } else if (isIOS()) {
+        alert(isArabic()
+          ? 'لتثبيت التطبيق: اضغط زر المشاركة في Safari ثم اختر «إضافة إلى الشاشة الرئيسية».'
+          : 'To install: tap Share in Safari, then choose “Add to Home Screen”.');
+      }
+    });
+    wrap.appendChild(b);
+  }
+  window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault(); installPrompt = event; addInstallButton();
+  });
+  window.addEventListener('appinstalled', () => {
+    installPrompt = null; document.getElementById('cc-pwa-install')?.remove();
+  });
+  document.addEventListener('DOMContentLoaded', () => {
+    if (isIOS() && !standalone()) addInstallButton();
+  });
 })();
 </script>
 </body>
