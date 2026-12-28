@@ -457,7 +457,9 @@ async function setStatus(id,s,reason){
   if(!allowed){toast(X('يجب تحديث حالة الطلب بالتسلسل الصحيح','Move the order through the next valid status'));return}
   const waTab=window.open('about:blank','_blank');
   const nextHistory=[...(o.h||[]),[s,Date.now()]];
-  const {error}=await sb.from('orders').update({status:s,status_history:nextHistory,reason:reason||o.r||'',updated_at:new Date().toISOString()}).eq('order_number',id);
+  const patch={status:s,status_history:nextHistory,reason:reason||o.r||'',updated_at:new Date().toISOString()};
+  if(s==='confirmed')patch.confirmed_at=new Date().toISOString();
+  const {error}=await sb.from('orders').update(patch).eq('order_number',id);
   if(error){if(waTab)waTab.close();toast(X('لم يتم حفظ تغيير الحالة: ','Status was not saved: ')+error.message);return}
   o.s=s;o.h=nextHistory;if(reason)o.r=reason;
   viewAdmin();notify(id,waTab);
