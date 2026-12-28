@@ -21,12 +21,25 @@ ORDERING FLOW
 8. When status becomes Confirmed, confirmed_at is recorded.
 
 SUPABASE MIGRATIONS — RUN IN THIS ORDER
-In Supabase SQL Editor, run each migration once, in filename order. If the 2026-12-23 migration has already been applied successfully, do not rerun it unless you have checked the existing schema first.
-1. supabase/migrations/20261223000100_menu_config_and_track_order.sql — shared menu configuration and secure tracking RPC.
-2. supabase/migrations/20261228000100_order_security_and_storage.sql — order RLS policies, tracking columns, and menu-images bucket/policies.
-3. supabase/migrations/20261228000200_order_tracking_columns.sql — final tracking fields, token index, and RPC permissions.
+Run these four SQL files in Supabase SQL Editor, in filename order:
+1. supabase/migrations/20261223000100_menu_config_and_track_order.sql
+   Creates shared menu configuration and the private order-tracking RPC.
+2. supabase/migrations/20261228000100_order_security_and_storage.sql
+   Adds order security policies, tracking fields, assigned-agent field, and menu-images storage.
+3. supabase/migrations/20261228000200_order_tracking_columns.sql
+   Ensures tracking fields, token index and RPC permissions are present.
+4. supabase/migrations/20261228000300_management_and_agent_portal.sql
+   Creates branch management and the server-validated agent status RPC.
 
-The SQL files are idempotent for the schema objects they create, but review the current RLS policy set before applying the security migration because it replaces existing orders policies with the explicit customer/admin/agent access matrix.
+The root file supabase-management-migration.sql is deprecated and now points to migration 4. Do not run the old unversioned script.
+
+IMPORTANT
+- Migration 2 replaces all existing public.orders policies with an explicit access matrix: anonymous customers can INSERT only; admin users can SELECT/UPDATE/DELETE based on app_metadata.role=admin; delivery agents can SELECT only their assigned orders.
+- Migration 4 adds the agent status RPC. Agents do not receive general UPDATE permission on orders.
+- Verify the policy matrix and storage bucket after running the migrations.
+- Never put service_role or sb_secret keys in browser files.
+- SQL has not been executed in the Supabase project from this GitHub branch. Database changes require running the four SQL files in Supabase.
+- Do not merge/publish until a real test order saves, its tracking link opens in a separate browser, admin login works, admin status updates persist, and the agent workflow is tested with a dedicated agent account.
 
 IMPORTANT
 - The security migration explicitly replaces legacy orders policies. Verify the policy matrix after running it: anon INSERT only; authenticated admin SELECT/UPDATE/DELETE only when app_metadata.role=admin; delivery agents can SELECT only their assigned orders.
