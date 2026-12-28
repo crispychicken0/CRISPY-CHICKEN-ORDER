@@ -20,19 +20,17 @@ ORDERING FLOW
 7. Admin status updates are protected by Supabase Auth + app_metadata.role=admin.
 8. When status becomes Confirmed, confirmed_at is recorded.
 
-SUPABASE MIGRATIONS — RUN IN THIS ORDER
-Run these four SQL files in Supabase SQL Editor, in filename order:
+SUPABASE MIGRATIONS — REFERENCE ORDER
+The connected Supabase project has already received these five migrations successfully:
 1. supabase/migrations/20261223000100_menu_config_and_track_order.sql
-   Creates shared menu configuration and the private order-tracking RPC.
 2. supabase/migrations/20261228000100_order_security_and_storage.sql
-   Adds order security policies, tracking fields, assigned-agent field, and menu-images storage.
 3. supabase/migrations/20261228000200_order_tracking_columns.sql
-   Ensures tracking fields, token index and RPC permissions are present.
 4. supabase/migrations/20261228000300_management_and_agent_portal.sql
-   Creates branch management and the server-validated agent status RPC.
+5. supabase/migrations/20261228000400_order_access_hardening.sql
 
-The root file supabase-management-migration.sql is deprecated and now points to migration 4. Do not run the old unversioned script. After all four migrations, run supabase/VERIFY_AFTER_MIGRATIONS.sql and confirm the reported grants, policies, RPCs, columns and storage bucket.
+Migration 5 removes authenticated customer-side order INSERT, leaving customer INSERT access only to the anon role; it optimizes the role policies, revokes client execution of the internal RLS event-trigger helper, and removes one duplicate index. Do not re-run the old root supabase-management-migration.sql.
 
+Verification file: supabase/VERIFY_AFTER_MIGRATIONS.sql. The live database has been checked for applied migration history, order policies, grants, RPC presence, order counts, and the menu-images bucket. A live browser checkout, customer tracking, admin login, WhatsApp handoff and assigned-agent session test are still outstanding.
 IMPORTANT
 - Migration 2 replaces all existing public.orders policies with an explicit access matrix: anonymous customers can INSERT only; admin users can SELECT/UPDATE/DELETE based on app_metadata.role=admin; delivery agents can SELECT only their assigned orders.
 - Migration 4 adds the agent status RPC. Agents do not receive general UPDATE permission on orders.
