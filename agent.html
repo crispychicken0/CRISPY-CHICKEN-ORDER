@@ -13,7 +13,7 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.97.0/dist/umd/supabase.js"></script>
 <script>
-const CFG={url:"https://fqekkciiqjjqleaymqer.supabase.co",key:"sb_publishable_kVvBiFo7E26PvmoxmcngYw_30APjHC0"};
+const CFG={url:"https://fqekkciiqjjqleaymqer.supabase.co",key:"sb_publishable_kVvBiFo7E26PvmoxmcngYw_30APjHC0",customerUrl:"https://crispychicken0.github.io/CRISPY-CHICKEN-ORDER/"};
 const sb=supabase.createClient(CFG.url,CFG.key);let user=null,rows=[];
 const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function agentNextStatuses(o){
