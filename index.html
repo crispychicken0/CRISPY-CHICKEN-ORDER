@@ -571,9 +571,12 @@ async function loadSecureTrack(token){
   try{
     const r=await sbRest('rpc/track_order',{method:'POST',body:JSON.stringify({p_token:token})});
     if(!r.ok)throw new Error('tracking_unavailable');
-    const p=await r.json();
+    const result=await r.json();
+    const p=Array.isArray(result)?result[0]:result;
     if(!p||!p.order_number)throw new Error('not_found');
-    return viewTrack({i:p.order_number,n:p.customer_name,y:p.order_type,m:Number(p.total)||0,s:p.status,h:Array.isArray(p.status_history)?p.status_history:[],e:p.eta||'',r:p.reason||'',lg:p.language||'ar'});
+    const track={i:p.order_number,n:p.customer_name,y:p.order_type,m:Number(p.total)||0,s:p.status,h:Array.isArray(p.status_history)?p.status_history:[],e:p.eta||'',r:p.reason||'',lg:p.language||'ar',tk:token};
+    const tr=LS.get('cc_track',{});tr[p.order_number]={tk:token,s:p.status,y:p.order_type};LS.set('cc_track',tr);
+    return viewTrack(track);
   }catch(e){
     $('#app').innerHTML=`<main class="wrap"><div class="panel"><h2>${X('رابط المتابعة غير صالح أو منتهي','Invalid or unavailable tracking link')}</h2><p>${X('تأكد من الرابط أو تواصل مع المطعم عبر واتساب.','Check the link or contact the restaurant on WhatsApp.')}</p><a class="btn" href="./">${X('العودة للقائمة','Back to menu')}</a></div></main>`;
   }
@@ -628,7 +631,8 @@ ${d?`الإمارة: ${o.em}\nالمنطقة: ${o.ar}\nالعنوان: ${o.ad}\n
    const waTab=window.open('about:blank','_blank');
   const saved=await saveOrder(o);
   if(!saved.ok){if(waTab)waTab.close();toast(X('لم يتم حفظ الطلب. لم يتم إرسال واتساب. ','Order was not saved; WhatsApp was not opened. ')+saved.error);return}
-  const my=LS.get('cc_my',[]);my.unshift({i:id,t:ts,ty:o.ty,tot:o.tot,nm:o.nm});LS.set('cc_my',my.slice(0,20));
+  const my=LS.get('cc_my',[]);my.unshift({i:id,t:ts,ty:o.ty,tot:o.tot,nm:o.nm,tk:trackingToken});LS.set('cc_my',my.slice(0,20));
+  const tr=LS.get('cc_track',{});tr[id]={tk:trackingToken,s:'new',y:o.ty};LS.set('cc_track',tr);
   cart={};saveCart();loc=null;
   const waUrl='https://wa.me/'+CFG.WA+'?text='+encodeURIComponent(msg);
   if(waTab)waTab.location.href=waUrl;else window.location.href=waUrl;
@@ -641,7 +645,13 @@ ${d?`الإمارة: ${o.em}\nالمنطقة: ${o.ar}\nالعنوان: ${o.ad}\n
 /* ===== customer tracking ===== */
 function viewMyOrders(){
   const tr=LS.get('cc_track',{}),my=LS.get('cc_my',[]);
-  shell(`<h2>${X('طلباتي','My orders')}${xb('closeSheet()')}</h2>`+(my.length?my.map(m=>{const t=tr[m.i];return `<div class="line"><div class="t"><b dir="ltr">${esc(m.i)}</b><small>${fdate(m.t)} · ${money(m.tot)} ${AED()}</small></div><span class="pill s-${t?t.s:'new'}">${t?sn(t.s,t.y):X('بانتظار التأكيد','Awaiting confirmation')}</span></div>`}).join('')+`<p class="note">${X('تُحدَّث حالة الطلب عندما يرسل لك المطعم رابط المتابعة على واتساب. افتح الرابط لرؤية آخر حالة.','Status updates arrive when the restaurant sends you a tracking link on WhatsApp. Open the link to see the latest status.')}</p>`:`<p>${X('لا توجد طلبات.','No orders yet.')}</p>`));
+  shell(`<h2>${X('طلباتي','My orders')}${xb('closeSheet()')}</h2>`+(my.length?my.map(m=>{
+    const t=tr[m.i]||m,tY=t.y||m.ty,tk=t.tk||m.tk;
+    const track=/^[a-f0-9]{64}$/i.test(tk||'')&&tk
+      ? `<button class="btn sm" onclick="location.hash='track='+${JSON.stringify(tk)}">${X('متابعة','Track')}</button>`
+      : '';
+    return `<div class="line"><div class="t"><b dir="ltr">${esc(m.i)}</b><small>${fdate(m.t)} · ${money(m.tot)} ${AED()}</small></div><span class="pill s-${t.s||'new'}">${sn(t.s||'new',tY)}</span></div>${track?' <div class="acts">'+track+'</div>':''}`;
+  }).join('')+`<p class="note">${X('تُحدَّث حالة الطلب عندما يرسل لك المطعم رابط المتابعة على واتساب. افتح الرابط لرؤية آخر حالة.','Status updates arrive when the restaurant sends you a tracking link on WhatsApp. Open the link to see the latest status.')}</p>`:`<p>${X('لا توجد طلبات.','No orders yet.')}</p>`));
 }
 function viewTrack(p){
   const flow=flowOf(p.y),cancelled=p.s==='cancelled';

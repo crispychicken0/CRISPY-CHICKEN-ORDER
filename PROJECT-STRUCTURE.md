@@ -24,9 +24,10 @@
 ## Required setup before testing
 1. Review `supabase-management-migration.sql` before running it in Supabase SQL Editor.
 2. Confirm `public.menu_config` exists with `id`, `data` and `updated_at` columns; the migration adds customer-read and admin-write access to this shared configuration.
-3. Confirm existing `orders` policies still allow anonymous INSERT only, admin read/update, and agent SELECT only for assigned orders.
-4. Create agent accounts through a trusted Supabase Auth administrative process and set `app_metadata.role = agent`; do not use `user_metadata` for authorization.
-5. Assign orders by setting `orders.assigned_agent_id` to the agent's Auth UUID from the management portal.
+3. Apply the migration to install the tracking RPC and order fields, and to create the public-read `menu-images` bucket with admin-only writes.
+4. Confirm existing `orders` policies still allow anonymous INSERT only, admin read/update, and agent SELECT only for assigned orders.
+5. Create agent accounts through a trusted Supabase Auth administrative process and set `app_metadata.role = agent`; do not use `user_metadata` for authorization.
+6. Assign orders by setting `orders.assigned_agent_id` to the agent's Auth UUID from the management portal.
 
 ## Review status
 - This branch is separate from `main` and is not the live GitHub Pages deployment.
