@@ -7,6 +7,12 @@
 <meta name="referrer" content="no-referrer">
 
 <title>Crispy Chicken Order</title>
+<meta name="theme-color" content="#c51f2b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Crispy Chicken">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Lalezari&display=swap">
 <style>
 
@@ -354,7 +360,7 @@ const MEAL={"sauce": "data:image/webp;base64,UklGRvzXAABXRUJQVlA4IPDXAABwlgOdASp
 const HIDE_PRICE_MISMATCH=true; /* true = hide a photo when its printed price differs from the menu price */
 const MEALPH=[[/^mega meal/i,'mega',105],[/^strips family/i,'stripsfam',79],[/^rice meal/i,'rice',15],[/^snack sandwich/i,'sandsnack',15],[/^crispy snack/i,'crispysnack',0],[/^snack box/i,'snackbox',15]];
 const mealPhoto=x=>{for(const [re,k,p] of MEALPH){if(re.test(x.name||'')){if(HIDE_PRICE_MISMATCH&&p&&Number(x.price)!==p)return '';return MEAL[k]}}return ''};
-/*menu-img*/const MENU_IMG={"Gravey Sauce": "assets/menu/brown-gravy.webp", "Beef Burger Sandwich": "assets/menu/classic-chicken-burger.webp", "Coleslaw Small": "assets/menu/coleslaw.webp", "Coleslaw Large": "assets/menu/coleslaw.webp", "DAILY OFFER Original Meal": "assets/menu/crispy-chicken-bucket-meal.webp", "DAILY OFFER Spicy Meal": "assets/menu/crispy-chicken-bucket-meal.webp", "DAILY OFFER MIX Meal": "assets/menu/crispy-chicken-bucket-meal.webp", "Chicken Burger Sandwich": "assets/menu/crispy-chicken-sandwich.webp", "French Fries Small": "assets/menu/french-fries.webp", "French Fries-Box": "assets/menu/french-fries.webp", "Spicy Mayo": "assets/menu/garlic-sauce.webp", "Crispy Rice": "assets/menu/spicy-rice.webp"};/*end-menu-img*/
+/*menu-img*/const MENU_IMG={"Gravey Sauce":"","Beef Burger Sandwich":"assets/products/chicken-burger.webp","Coleslaw Small":"","Coleslaw Large":"","DAILY OFFER Original Meal":"assets/products/chicken-burger-combo.webp","DAILY OFFER Spicy Meal":"assets/products/chicken-burger-combo.webp","DAILY OFFER MIX Meal":"assets/products/chicken-burger-combo.webp","Chicken Burger Sandwich":"assets/products/chicken-burger.webp","French Fries Small":"","French Fries-Box":"","Spicy Mayo":"","Crispy Rice":""};/*end-menu-img*/
 const defPhoto=x=>{if(MENU_IMG[x.name])return MENU_IMG[x.name];if(x.xmas)return /Super/.test(x.name)?XSUPER:XMEGA;const mp=mealPhoto(x);if(mp)return mp;const n=(x.name||'').toLowerCase(),c=x.category;
   if(c==='Side Orders')return /fries|potato/.test(n)?PHOTO.fries:'';
   if(c==='Drinks')return /m\.?\s*water|water/i.test(n)?'assets/drinks/water-aquafina.webp':/^pepsi$/i.test(n)?'assets/drinks/pepsi.webp':/^7\s*up$/i.test(n)?'assets/drinks/seven-up.webp':/^mirinda$/i.test(n)?'assets/drinks/mirinda.webp':/mountain\s*dew/i.test(n)?'assets/drinks/mountain-dew.webp':'';
@@ -957,6 +963,13 @@ h3.cat{font-size:28px}
     mark(c,true);
   };
 })();
+</script>
+<script>
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>{
+    navigator.serviceWorker.register("./service-worker.js").catch(()=>{});
+  });
+}
 </script>
 </body>
 </html>
