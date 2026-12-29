@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>Crispy Chicken</title>
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap">
 <style>
 :root{--red:#c51f2b;--dark:#171717;--gold:#f4cf18;--bg:#f5f2ed;--line:#e8e1d8;--green:#18864b}
@@ -13,7 +14,7 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.97.0/dist/umd/supabase.js"></script>
 <script>
-const CFG={url:"https://fqekkciiqjjqleaymqer.supabase.co",key:"sb_publishable_kVvBiFo7E26PvmoxmcngYw_30APjHC0"};
+const CFG={url:"https://fqekkciiqjjqleaymqer.supabase.co",key:"sb_publishable_kVvBiFo7E26PvmoxmcngYw_30APjHC0",customerUrl:"https://crispychicken0.github.io/CRISPY-CHICKEN-ORDER/"};
 const sb=supabase.createClient(CFG.url,CFG.key);let user=null,rows=[];
 const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function agentNextStatuses(o){

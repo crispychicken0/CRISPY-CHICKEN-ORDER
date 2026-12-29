@@ -30,6 +30,6 @@
 6. Assign orders by setting `orders.assigned_agent_id` to the agent's Auth UUID from the management portal.
 
 ## Review status
-- This branch is separate from `main` and is not the live GitHub Pages deployment.
-- The migration has not been run against Supabase.
-- Do not merge or publish until browser flow, WhatsApp messaging, storage access and RLS tests have passed.
+- `main` is configured for GitHub Pages at the project URL.
+- Run the versioned migrations in chronological order before opening the live customer flow.
+- Do not publish database-dependent changes until browser flow, WhatsApp messaging, storage access and RLS tests have passed.

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://fqekkciiqjjqleaymqer.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Crispy Chicken – Unsubscribe</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f6f3ee;color:#171717;font:16px Arial,sans-serif;padding:20px}.card{max-width:480px;width:100%;background:#fff;border:1px solid #e8e2d9;border-radius:18px;padding:28px;text-align:center;box-shadow:0 8px 30px #0000000d}h1{color:#c51f2b;font-size:23px}p{line-height:1.8;color:#555}button{border:0;border-radius:10px;background:#c51f2b;color:#fff;padding:13px 20px;font-weight:700;font-size:16px;cursor:pointer}#status{margin-top:16px;font-weight:700}
+</style>
+</head>
+<body><main class="card">
+<h1>CRISPY CHICKEN</h1>
+<h2 id="title">إلغاء الاشتراك في الرسائل التسويقية</h2>
+<p id="desc">اضغط على الزر أدناه لإيقاف رسائل العروض والتحديثات عبر واتساب.</p>
+<button id="action">إلغاء الاشتراك</button>
+<p id="status" role="status" aria-live="polite"></p>
+</main>
+<script>
+const endpoint='https://fqekkciiqjjqleaymqer.supabase.co/functions/v1/marketing-unsubscribe';
+const ar=!/^en/i.test(new URLSearchParams(location.search).get('lang')||navigator.language||'ar');
+document.documentElement.lang=ar?'ar':'en';document.documentElement.dir=ar?'rtl':'ltr';
+if(!ar){document.getElementById('title').textContent='Unsubscribe from marketing messages';document.getElementById('desc').textContent='Press the button below to stop WhatsApp offers and updates.';document.getElementById('action').textContent='Unsubscribe'}
+const status=document.getElementById('status'),button=document.getElementById('action');
+button.addEventListener('click',async()=>{
+ const token=new URLSearchParams(location.search).get('token')||'';
+ if(!/^[a-f0-9]{64}$/i.test(token)){status.textContent=ar?'رابط إلغاء الاشتراك غير صالح أو منتهي.':'This unsubscribe link is invalid or expired.';return}
+ button.disabled=true;status.textContent=ar?'جارٍ تنفيذ طلبك...':'Processing your request...';
+ try{
+  const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token})});
+  const data=await r.json();
+  if(!r.ok||!data.ok)throw new Error('unsubscribe_failed');
+  document.getElementById('title').textContent=ar?'تم إلغاء الاشتراك':'You are unsubscribed';
+  document.getElementById('desc').textContent=ar?'لن تصلك رسائل العروض التسويقية من Crispy Chicken بعد الآن.':'You will no longer receive Crispy Chicken marketing messages.';
+  button.hidden=true;status.textContent=ar?'تم تأكيد إلغاء الاشتراك بنجاح.':'Your unsubscribe request has been confirmed.';
+ }catch(e){button.disabled=false;status.textContent=ar?'تعذر إتمام الطلب. يرجى المحاولة مرة أخرى.':'Could not complete your request. Please try again.'}
+});
+</script>
+</body></html>

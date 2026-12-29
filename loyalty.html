@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<title>ولاء Crispy Chicken</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f3ee;color:#171717;font:16px/1.6 Cairo,Tahoma,Arial,sans-serif}
+header{background:#c51f2b;color:#fff;padding:14px;text-align:center;font-weight:900;font-size:20px}
+main{max-width:520px;margin:auto;padding:14px}
+.p{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px}h2{margin:0 0 10px;font-size:18px;color:#c51f2b}
+label{display:block;font-weight:700;font-size:14px;margin-top:8px}
+input{width:100%;font:inherit;border:2px solid #e8e2d9;border-radius:10px;padding:9px}
+input[type=checkbox]{width:20px;height:20px;vertical-align:middle}
+button{width:100%;font:inherit;font-weight:900;border:0;border-radius:12px;padding:11px;margin-top:10px;background:#c51f2b;color:#fff;cursor:pointer}
+button:disabled{opacity:.4}.big{font-size:44px;font-weight:900;text-align:center}progress{width:100%;height:16px;accent-color:#c51f2b}
+#msg{font-weight:700;min-height:1.6em;text-align:center}[hidden]{display:none!important}td{padding:3px 8px}
+</style></head><body>
+<header>🍗 ولاء Crispy Chicken</header>
+<main>
+<div id="msg" role="status"></div>
+<section class="p" id="cust"><h2>رصيدي · My points</h2>
+<label for="link">الصق رابط تتبع طلب تم تسليمه · Paste the tracking link of a delivered order</label>
+<input id="link" dir="ltr"><button id="check">اعرض رصيدي · Show balance</button><div id="bal"></div></section>
+<details class="p"><summary><b>دخول الإدارة</b></summary>
+<form id="login"><label for="em">البريد</label><input id="em" type="email" required autocomplete="username" dir="ltr">
+<label for="pw">كلمة المرور</label><input id="pw" type="password" required autocomplete="current-password" dir="ltr"><button>دخول</button></form>
+<div id="staff" hidden>
+<div style="display:flex;gap:8px;align-items:center;justify-content:space-between"><h2>استبدال المكافأة</h2><button type="button" id="logout" style="width:auto;margin:0;padding:8px 16px;background:#555">تسجيل الخروج</button></div><form id="find"><label for="ph">رقم جوال العميل</label><input id="ph" inputmode="tel" required dir="ltr" placeholder="05XXXXXXXX"><button>ابحث</button></form>
+<div id="found"></div>
+<h2 style="margin-top:20px">الإعدادات</h2><form id="set">
+<label><input type="checkbox" id="on"> تشغيل نظام الولاء</label>
+<label for="rate">كم درهم = نقطة واحدة</label><input id="rate" type="number" step="0.01" min="0.01" required>
+<label for="need">النقاط المطلوبة للمكافأة</label><input id="need" type="number" min="1" required>
+<label for="rw">وصف المكافأة (يظهر للعميل)</label><input id="rw">
+<label for="mx">أقصى نقاط للطلب الواحد</label><input id="mx" type="number" min="1" required>
+<button>حفظ</button></form></div></details>
+</main>
+<script>
+const URL_="https://fqekkciiqjjqleaymqer.supabase.co",KEY="sb_publishable_kVvBiFo7E26PvmoxmcngYw_30APjHC0";
+let token='';  // admin session kept in memory only
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const say=m=>$('msg').textContent=m;
+async function api(path,body){
+ const h={apikey:KEY,'Content-Type':'application/json'};if(token||/^eyJ/.test(KEY))h.Authorization='Bearer '+(token||KEY);
+ const r=await fetch(URL_+path,{method:'POST',headers:h,body:JSON.stringify(body)});
+ const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
+ if(!r.ok){const e=new Error(j&&(j.message||j.msg||j.error_description)||('HTTP '+r.status));e.status=r.status;throw e}
+ return j}
+const rpc=(n,b)=>api('/rest/v1/rpc/'+n,b);
+async function run(btn,fn){say('');if(btn)btn.disabled=true;try{await fn()}catch(e){
+ say(e.status===404?'نظام الولاء غير مفعّل بعد في قاعدة البيانات · Loyalty is not set up yet':e instanceof TypeError?'تعذر الاتصال · Connection failed':e.message)}
+ if(btn)btn.disabled=false}
+$('check').onclick=e=>run(e.target,async()=>{
+ $('bal').innerHTML='';const m=$('link').value.toLowerCase().match(/[a-f0-9]{64}/);if(!m)return say('الرابط غير صحيح · Invalid link');
+ const d=await rpc('loyalty_by_token',{p_token:m[0]});
+ if(!d)return say('يظهر الرصيد بعد تسليم الطلب · Balance shows once the order is delivered');
+ if(!d.enabled)return say('البرنامج لم يبدأ بعد · The programme has not started');
+ $('bal').innerHTML=`<div class="big">${+d.balance}</div><progress max="${+d.reward_points}" value="${Math.max(0,+d.balance)}"></progress><p>🎁 ${esc(d.reward_text)} — ${+d.reward_points} نقطة · points</p>${d.balance>=d.reward_points?'<p><b>مكافأتك جاهزة، اطلبها من الإدارة · Your reward is ready</b></p>':''}`});
+$('login').onsubmit=e=>{e.preventDefault();run(e.submitter,async()=>{
+ const s=await api('/auth/v1/token?grant_type=password',{email:$('em').value,password:$('pw').value});token=s.access_token;
+ try{const d=await rpc('loyalty_admin_get',{});fill(d.settings)}catch(x){token='';throw x}
+ $('pw').value='';$('login').hidden=true;$('staff').hidden=false;startIdle()})};
+let idleTimer=0;const IDLE_MS=20*60*1000;
+function logout(){token='';clearTimeout(idleTimer);$('staff').hidden=true;$('login').hidden=false;$('pw').value='';$('found').innerHTML='';say('تم تسجيل الخروج · Signed out')}
+function startIdle(){clearTimeout(idleTimer);idleTimer=setTimeout(logout,IDLE_MS)}
+['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{if(token)startIdle()},{passive:true}));
+$('logout').onclick=logout;
+function fill(s){$('on').checked=s.enabled;$('rate').value=s.aed_per_point;$('need').value=s.reward_points;$('rw').value=s.reward_text;$('mx').value=s.max_points_per_order}
+async function show(phone){
+ const d=await rpc('loyalty_admin_get',{p_phone:phone}),s=d.settings;
+ $('found').innerHTML=`<div class="big">${+d.balance}</div><button id="red" ${s.enabled&&d.balance>=s.reward_points?'':'disabled'}>استبدال: ${esc(s.reward_text||'المكافأة')} (−${+s.reward_points})</button><table>${d.history.map(h=>`<tr><td>${esc(new Date(h.created_at).toLocaleDateString('ar-AE'))}</td><td>${h.kind==='earn'?'اكتساب':'استبدال'}</td><td dir="ltr">${+h.points}</td></tr>`).join('')}</table>`;
+ $('red').onclick=e=>{if(!confirm('تأكيد استبدال المكافأة للرقم '+d.phone+'؟'))return;run(e.target,async()=>{await rpc('loyalty_admin_redeem',{p_phone:d.phone});await show(d.phone);say('تم الاستبدال ✅')})}}
+$('find').onsubmit=e=>{e.preventDefault();$('found').innerHTML='';run(e.submitter,()=>show($('ph').value))};
+$('set').onsubmit=e=>{e.preventDefault();run(e.submitter,async()=>{
+ await rpc('loyalty_admin_save',{p_enabled:$('on').checked,p_aed_per_point:+$('rate').value,p_reward_points:+$('need').value,p_reward_text:$('rw').value,p_max:+$('mx').value});
+ $('found').innerHTML='';say('تم الحفظ ✅')})};
+if(/^#track=[a-f0-9]{64}$/.test(location.hash)){$('link').value=location.hash;$('check').click()}
+</script></body></html>
