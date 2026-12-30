@@ -353,7 +353,7 @@ function normOrder(r){
   return {dbid:r.id,tk:/^[a-f0-9]{64}$/.test(String(r.tracking_token||''))?String(r.tracking_token):'',i:/^[A-Za-z0-9-]{3,40}$/.test(String(r.order_number))?String(r.order_number):'',t,ty:r.order_type==='pickup'?'pickup':'delivery',
     nm:S(r.customer_name,80),ph:S(r.customer_phone,20).replace(/\D/g,''),em:S(r.emirate,40),ar:S(r.area,120),
     ad:S(r.address,250),mp:/^https?:\/\//i.test(mp)?mp:'',nt:S(r.notes,500),py:r.payment_method==='card'?'card':'cash',
-    it:(Array.isArray(r.items)?r.items:[]).slice(0,60).map(x=>Array.isArray(x)?[S(x[0],120),Math.max(0,Math.min(99,parseInt(x[1])||0)),N(x[2])]:['',0,0]),
+    it:(Array.isArray(r.items)?r.items:[]).slice(0,60).map(x=>Array.isArray(x)?[S(x[0],120),Math.max(0,Math.min(99,parseInt(x[1])||0)),N(x[2]),S(x[3],120)]:['',0,0,'']),
     tot:N(r.total),lg:r.language==='en'?'en':'ar',s:hasST(r.status)?r.status:'new',h:h.length?h:[['new',t]],e:S(r.eta,60),r:S(r.reason,300)};
 }
 async function loadOrders(){
@@ -439,7 +439,7 @@ function oc(o){
   return `<div class="ocard st-${o.s}"><div class="hd"><b dir="ltr">${esc(o.i)}</b><span class="pill s-${o.s}">${sn(o.s,o.ty)}</span></div>
   <div class="note">${fdate(o.t)} · ${o.ty==='pickup'?X('استلام من الفرع','Pickup'):X('توصيل','Delivery')} · ${o.py==='cash'?X('نقدا','Cash'):X('بطاقة','Card')} · ${o.lg==='en'?'EN':'AR'}</div>
   <p style="margin:6px 0"><b>${esc(o.nm)}</b> · <a href="https://wa.me/${o.ph}" target="_blank" rel="noopener" dir="ltr">+${o.ph}</a></p>
-  <ul>${o.it.map(([n,q])=>`<li>${q} × <span dir="auto">${esc(n)}</span></li>`).join('')}</ul>
+  <ul>${o.it.map(([n,q,p,drink])=>`<li>${q} × <span dir="auto">${esc(n)}</span>${drink?` <small>· 🥤 ${X('المشروب','Drink')}: ${esc(drink)}</small>`:''}</li>`).join('')}</ul>
   <b>${money(o.tot)} ${AED()}</b>${(()=>{const sub=o.it.reduce((t,[,q,p])=>t+q*p,0),fee=Math.round((o.tot-sub)*100)/100;return o.ty==='delivery'&&fee>0?` <span class="note">(${X('شامل رسوم توصيل','incl. delivery fee')} ${money(fee)})</span>`:''})()}
   ${o.ty==='delivery'?`<p style="margin:6px 0">${esc(o.em)} - ${esc(o.ar)} - ${esc(o.ad)} ${o.mp?`<br><a href="${esc(o.mp)}" target="_blank" rel="noopener">📍 ${X('فتح الموقع على الخريطة','Open location on map')}</a>`:''}</p>`:''}
   ${o.nt?`<p style="margin:6px 0">📝 ${esc(o.nt)}</p>`:''}
