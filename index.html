@@ -550,7 +550,7 @@ function groupItems(list){
 }
 function cardG(g){
   const it=g.items.find(o=>o.x.id===SEL[g.key])||g.items[0],x=it.x;
-  const n=cart[x.id]||0,d=desc(x),a=lang==='ar'?nameAr(x):'',off=offerFor(x),im=imgOf(x),multi=g.items.length>1,pil=customOn(g.key),op=pil?` onclick="openDetail(${g.gi})" style="cursor:pointer"`:'';
+  const n=cart[x.id]||0,d=desc(x),a=lang==='ar'?nameAr(x):'',off=offerFor(x),im=imgOf(x),multi=g.items.length>1,pil=customOn(g.key)||includesDrink(x),op=pil?` onclick="openDetail(${g.gi})" style="cursor:pointer"`:'';
   const flav=multi?`<div class="fl">${g.items.map(o=>`<button class="chip ${o.x.id===x.id?'on':''}" onclick="pickFl(${g.gi},${o.x.id})">${flName(o.v)}</button>`).join('')}</div>`:vb(x);
   return `<div class="item" id="g${g.gi}"><div class="ph"${op}><span>${EMO[x.category]||'🍗'}</span>${im?`<img src="${esc(im)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}${off?`<span class="badge off tag">-${off.pct}%</span>`:''}</div>
   <div class="bd"><div class="nm" dir="auto"${op}>${esc(g.name)}</div>${a&&!multi?`<div class="na">${esc(a)}</div>`:''}${flav}
