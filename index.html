@@ -484,7 +484,7 @@ function stripHtml(){
   const half=copy=>[0,1].map(r=>L.map(([i,t,call])=>{const hide=copy||r?' aria-hidden="true" tabindex="-1"':'';return call?`<a class="si" href="tel:600527488"${hide}><i>${i}</i><bdi>${t}</bdi></a>`:`<span class="si"${copy||r?' aria-hidden="true"':''}><i>${i}</i><bdi>${t}</bdi></span>`}).join('')).join('');
   return `<div class="strip" dir="ltr"><div class="strk">${half(false)}${half(true)}</div></div>`;
 }
-const ADS=[["assets/img/0ce08d02a2.jpg", "Sandwich Combos", "تويست كومبو", "Twist Combo"], ["assets/img/636cb49a33.jpg", "Combo Meals", "دجاج مقرمش", "Crispy chicken"], ["assets/img/a2882b178d.jpg", "Sandwich Combos", "برجر طازج يومياً", "Fresh burgers"], ["assets/img/1061bd11eb.jpg", "Side Orders", "بطاطس ذهبية", "Golden fries"]];
+const ADS=[["assets/img/craving-night.webp", "Combo Meals", "التوصيل في الطريق", "We're on our way"], ["assets/img/craving-day.webp", "Sandwiches", "ساخن وطازج", "Hot and fresh"], ["assets/img/best-bite.webp", "Combo Meals", "أطيب دجاج", "The best bite"], ["assets/img/636cb49a33.jpg", "Combo Meals", "دجاج مقرمش", "Crispy chicken"], ["assets/img/a2882b178d.jpg", "Sandwich Combos", "برجر طازج يومياً", "Fresh burgers"]];
 function adsHtml(){return `<section class="ads" aria-label="${X('عروضنا بالصور','Our food')}"><div class="adt" dir="ltr">${ADS.map(([src,c,ar,en])=>`<button class="ad" onclick="openAd('${c}')"><img src="${src}" alt="${X(ar,en)}"><span><b>${X(ar,en)}</b><em>${X('اطلب الآن','Order now')}</em></span></button>`).join('')}</div></section>`}
 function openAd(c){curCat=c;q='';offerF=null;viewMenu();const t=document.querySelector('h3.cat');if(t)t.scrollIntoView({behavior:'smooth'})}
 (()=>{let hold=0;const stop=e=>{if(e.target.closest&&e.target.closest('.ads'))hold=Date.now()+8000};
@@ -819,7 +819,7 @@ applyLang();rebuild();Promise.race([loadConf(false),new Promise(r=>setTimeout(r,
 .adt{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:12px;padding-inline:12px;scrollbar-width:none;max-width:1120px;margin:auto}
 .adt::-webkit-scrollbar{display:none}
 .ad{flex:0 0 min(62%,270px);min-width:0;scroll-snap-align:start;position:relative;border:0;padding:0;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;background:#222;color:#fff}
-.ad img{width:100%;aspect-ratio:1;height:auto;object-fit:cover;object-position:top;display:block}
+.ad img{width:100%;aspect-ratio:4/5;height:auto;object-fit:cover;object-position:top;display:block}
 .ad span{width:100%;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:6px;padding:8px 10px;direction:rtl}
 html[lang="en"] .ad span{direction:ltr}
 .ad b{font-size:14px;text-align:start}
