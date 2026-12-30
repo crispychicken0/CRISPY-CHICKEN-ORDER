@@ -283,6 +283,31 @@ h3.cat{animation:up .6s both}
 .dk img{width:48px;height:56px;object-fit:contain}
 .dk .lg{display:grid;place-items:center;width:100%;min-height:52px;border-radius:10px;font-style:normal;font-weight:900;font-size:15px;line-height:1.2;color:#fff;background:#555}
 .lg[data-d="pepsi"]{background:#0a4ea3}.lg[data-d="7up"]{background:#14843a}.lg[data-d="mirinda"]{background:#e8720c}.lg[data-d="mountaindew"]{background:#2f5d1e;color:#f4ff5a}.dk span{font-size:34px}.dk b{font-size:12px;line-height:1.3}</style>
+<style id="signature">
+/* لمسات مميزة: حافة القرمشة، صور موحّدة، ملصق السعر، وجبات اللمّة. احذف هذا القسم للرجوع للشكل السابق */
+.board{position:relative;padding-bottom:28px}
+.board::after{content:'';position:absolute;inset-inline:0;bottom:-1px;height:12px;background:#fff;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50% / 24px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50% / 24px 100%}
+.tab{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.tab img{width:32px;height:32px;border-radius:50%;object-fit:cover;border:2px solid #f4cf18;margin-block:-6px;margin-inline-start:-8px;background:#fff3c4}
+h3.cat{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px}
+h3.cat small{font:700 12px 'Cairo',sans-serif;background:#f4cf18;color:#171717;border-radius:99px;padding:2px 10px}
+h3.cat::after{content:'';flex-basis:100%;height:7px;max-width:120px;margin-top:4px;background:var(--red);-webkit-mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) 50% / 14px 100%;mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) 50% / 14px 100%}
+.item .ph::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0000 68%,#2a0d0533);box-shadow:inset 0 -4px 0 #f4cf18}
+.item .ph img{filter:saturate(1.07) contrast(1.03)}
+.item .price{align-self:flex-start;background:#f4cf18;color:#171717;border-radius:6px 14px;padding:3px 12px 1px;line-height:1.15;transform:rotate(-2deg);box-shadow:0 3px 0 #c9a50c}
+.item .price small{color:#171717}
+.item .price s{color:#6b5a00}
+.item:active .ph img{transform:scale(1.07)}
+.grid{grid-auto-flow:row dense}
+.item.feat{border:2px solid #f4cf18;box-shadow:0 10px 26px #9d152026}
+.item .lamma{position:absolute;bottom:12px;inset-inline-start:8px;z-index:2;background:var(--red);color:#fff;font:800 12px 'Cairo',sans-serif;padding:3px 12px;border-radius:99px;box-shadow:0 3px 10px #0005}
+@media(min-width:701px){.item.feat{grid-column:span 2}.item.feat .ph{aspect-ratio:2/1}.item.feat .ph img{object-position:50% 40%}}
+@media(max-width:700px){
+ .item .ph{width:124px}
+ .item.feat{flex-direction:column}
+ .item.feat .ph{width:100%;min-height:0;aspect-ratio:16/10;align-self:auto}
+}
+</style>
 </head>
 <body>
 <div id="app"></div>
@@ -526,7 +551,8 @@ function viewMenu(){
   const list=ITEMS.filter(x=>shown(x)&&(!offerF||(offerF.names||[]).includes(x.name)||x.offer===offerF.id)&&(curCat==='all'||x.category===curCat)&&(!q||(x.name+x.description+(EN[x.description]||'')+nameAr(x)).toLowerCase().includes(q.toLowerCase())));
   let body='';GROUPS=[];
   for(const [k] of CATS){const its=list.filter(x=>x.category===k);if(!its.length)continue;
-    body+=`<h3 class="cat">${catName(k)}</h3><div class="grid">`+groupItems(its).sort((a,b)=>pr(a.items[0].x)-pr(b.items[0].x)).map(cardG).join('')+'</div>'}
+    const gs=groupItems(its).sort((a,b)=>pr(a.items[0].x)-pr(b.items[0].x));
+    body+=`<h3 class="cat">${catName(k)}<small>${gs.length}</small></h3><div class="grid">`+gs.map(cardG).join('')+'</div>'}
   if(!body)body=`<p class="panel">${X('لا توجد نتائج مطابقة.','No matching items.')}</p>`;
   const mine=Object.keys(LS.get('cc_track',{})).length||LS.get('cc_my',[]).length;
   $('#app').innerHTML=`
@@ -536,12 +562,13 @@ function viewMenu(){
   ${boardHtml()}
   ${offersBanner()}
   <section class="camp"><div class="mq"><div class="mqt">${[0,1].map(()=>`<figure><img src="${BRAND.promo_sandwich_burger}" alt="" loading="lazy" onerror="this.closest('figure').remove()"><figcaption>${X('ساندويتشات بطعم مختلف','Burgers worth the bite')}</figcaption></figure><figure><img src="${BRAND.delivery_campaign}" alt="" loading="lazy" onerror="this.closest('figure').remove()"><figcaption>${X('توصيل سريع لباب بيتك','Fast delivery to your door')}</figcaption></figure><figure><img src="${BRAND.crispy_chicken_closeup}" alt="" loading="lazy" onerror="this.closest('figure').remove()"><figcaption>${X('وفّر أفضل قضمة للأخير','Save the best bite for last')}</figcaption></figure><figure><img src="${BRAND.hero_brand}" alt="" loading="lazy" onerror="this.closest('figure').remove()"><figcaption>${X('أفضل دجاج في المدينة','The finest chicken in town')}</figcaption></figure><figure><img src="${MEAL.sauce}" alt="" loading="lazy"><figcaption>${X('صوص زيادة على كل شيء','Extra sauce on everything')}</figcaption></figure><figure><img src="${MEAL.deliver}" alt="" loading="lazy"><figcaption>${X('الجوع ما ينتظر ونحن كذلك','Cravings don’t wait')}</figcaption></figure>`).join('')}</div></div></section>
-  <nav class="tabs"><div class="wrap"><button class="tab ${curCat==='all'?'on':''}" onclick="setCat('all')">${X('الكل','All')}</button>${CATS.filter(([k])=>ITEMS.some(x=>x.category===k&&shown(x))).map(([k])=>`<button class="tab ${curCat===k?'on':''}" onclick="setCat('${k}')">${EMO[k]||''} ${catName(k)}</button>`).join('')}</div></nav>
+  <nav class="tabs"><div class="wrap"><button class="tab ${curCat==='all'?'on':''}" onclick="setCat('all')">${X('الكل','All')}</button>${CATS.filter(([k])=>ITEMS.some(x=>x.category===k&&shown(x))).map(([k])=>`<button class="tab ${curCat===k?'on':''}" onclick="setCat('${k}')">${tabPic(k)}${catName(k)}</button>`).join('')}</div></nav>
   <main class="wrap">${offerF?`<div class="panel" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0"><b>${esc(X(offerF.tAr,offerF.tEn||offerF.tAr))}</b><button class="btn sm alt" onclick="offerF=null;viewMenu()">${X('عرض كل القائمة','Show full menu')}</button></div>`:''}<div class="search"><input id="q" type="search" placeholder="${X('ابحث في القائمة...','Search the menu...')}" value="${esc(q)}" oninput="setQ(this.value)"></div>${body}</main>
   <footer>${X('الأسعار بالدرهم الإماراتي (AED) شاملة الضريبة','Prices in UAE dirhams (AED), VAT included')} · <span dir="ltr">${CFG.EMAIL}</span><nav aria-label="Crispy Chicken links" style="margin-top:8px"><a href="./world.html">${X('Crispy World','Crispy World')}</a> · <a href="./loyalty.html">${X('برنامج الولاء','Loyalty programme')}</a></nav></footer>
   ${cartCount()?`<div class="cartbar"><button onclick="openCart()"><span><span class="cnt">${cartCount()}</span>${X('عرض السلة','View cart')}</span><span>${money(cartTotal())} ${AED()}</span></button></div>`:''}`;
 }
 function vb(x){return x.variant?`<span class="badge ${x.variant.toLowerCase()}">${x.variant==='Spicy'?X('حار','Spicy'):x.variant==='Original'?X('أصلي','Original'):esc(x.variant)}</span>`:''}
+function tabPic(k){const x=ITEMS.find(i=>i.category===k&&shown(i)&&imgOf(i));return x?`<img src="${esc(imgOf(x))}" alt="">`:(EMO[k]||'')}
 /* One card per meal: photo, name, flavor, price, description, add-to-cart. */
 let GROUPS=[];const SEL={};
 const flName=v=>v==='Spicy'?X('حار','Spicy'):v==='Original'?X('أصلي','Original'):v==='Mix'?X('ميكس','Mix'):v;
@@ -560,7 +587,8 @@ function cardG(g){
   const it=g.items.find(o=>o.x.id===SEL[g.key])||g.items[0],x=it.x;
   const n=cart[x.id]||0,d=desc(x),a=lang==='ar'?nameAr(x):'',off=offerFor(x),im=imgOf(x),multi=g.items.length>1,pil=customOn(g.key)||requiresDrink(x)||isMeal(x),op=pil?` onclick="openDetail(${g.gi})" style="cursor:pointer"`:'';
   const flav=multi?`<div class="fl">${g.items.map(o=>`<button class="chip ${o.x.id===x.id?'on':''}" onclick="pickFl(${g.gi},${o.x.id})">${flName(o.v)}</button>`).join('')}</div>`:vb(x);
-  return `<div class="item" id="g${g.gi}"><div class="ph"${op}><span>${EMO[x.category]||'🍗'}</span>${im?`<img src="${esc(im)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}${off?`<span class="badge off tag">-${off.pct}%</span>`:''}</div>
+  const feat=x.category==='Combo Meals'&&pr(x)>=60;
+  return `<div class="item${feat?' feat':''}" id="g${g.gi}"><div class="ph"${op}><span>${EMO[x.category]||'🍗'}</span>${im?`<img src="${esc(im)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}${off?`<span class="badge off tag">-${off.pct}%</span>`:''}${feat?`<b class="lamma">👨‍👩‍👧‍👦 ${X('وجبة اللمّة','Family feast')}</b>`:''}</div>
   <div class="bd"><div class="nm" dir="auto"${op}>${esc(g.name)}</div>${a&&!multi?`<div class="na">${esc(a)}</div>`:''}${flav}
   <div class="price">${pricehtml(x)}<small>${AED()}</small></div><div class="ds" onclick="this.classList.toggle('open')">${esc(d)}</div>
   <div class="buy">${n?`<div class="qty"><button onclick="chg(${x.id},1)">+</button><span>${n}</span><button onclick="chg(${x.id},-1)">−</button></div>`:''}<button class="add" onclick="${pil?`openDetail(${g.gi})`:`chg(${x.id},1)`}">${pil?`✨ ${X('اختر وأضف','Choose & add')}`:`🛒 ${X('أضف للسلة','Add to cart')}`}</button></div></div></div>`;
