@@ -1,7 +1,7 @@
 /* Crispy Chicken PWA service worker.
    Cache only the public customer shell and same-origin static assets.
    Never cache Supabase, order/tracking responses, admin pages, or query URLs. */
-const CACHE_NAME = "crispy-chicken-shell-v3";
+const CACHE_NAME = "crispy-chicken-shell-v4";
 const CUSTOMER_ROOT = new URL("./", self.registration.scope);
 const CUSTOMER_INDEX = new URL("./index.html", self.registration.scope);
 const APP_ROOT = CUSTOMER_ROOT.href;
