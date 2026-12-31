@@ -1,0 +1,9 @@
+# Files kept in the repository but not published on the website.
+exclude:
+  - README.md
+  - PROJECT-STRUCTURE.md
+  - PWA-SETUP.md
+  - SECURITY.md
+  - README_UPLOAD.txt
+  - supabase/
+  - "Crispy logo new.jpg"

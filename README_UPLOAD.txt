@@ -29,7 +29,6 @@ SUPABASE
   4. 20261228000300_management_and_agent_portal
   5. crispy_order_access_and_lint_hardening
   6. crispy_public_token_rpc_scope
-- Do not re-run the obsolete root file supabase-management-migration.sql.
 
 CURRENT DATABASE STATE AT LAST REVIEW
 - 58 existing orders; preserve all.

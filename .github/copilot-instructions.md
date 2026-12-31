@@ -16,7 +16,7 @@
 - `world.html`: Crispy World campaign and branch experience.
 - `loyalty.html`: customer and protected staff loyalty flows.
 - `reset-password.html`: Supabase password recovery callback.
-- `preview.html`: visual preview page.
+- `_config.yml`: keeps documentation and `supabase/` out of the published site (do not add `.nojekyll` back).
 - `locations/`: independent locations PWA/leaflet assets.
 - `assets/`: shared images and reusable browser assets.
 - `menu-config.json`: fallback menu snapshot; it is not an additional catalogue authority.
@@ -56,7 +56,6 @@
 - Preserve migration filename ordering and make migrations idempotent where the existing style already does so.
 - Add or update matching RLS policies, grants, RPC privilege grants, and verification checks in the same change.
 - Apply migrations in filename order in Supabase SQL Editor. After them, run `supabase/VERIFY_AFTER_MIGRATIONS.sql`.
-- Treat `supabase-management-migration.sql` as obsolete; do not re-run or duplicate it.
 
 ## PWA and assets
 

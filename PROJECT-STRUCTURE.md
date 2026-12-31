@@ -22,7 +22,7 @@
 - Never put a `service_role` or secret key in browser code.
 
 ## Required setup before testing
-1. Review `supabase-management-migration.sql` before running it in Supabase SQL Editor.
+1. Review `supabase/migrations/20261228000300_management_and_agent_portal.sql` before running it in Supabase SQL Editor.
 2. Confirm `public.menu_config` exists with `id`, `data` and `updated_at` columns; the migration adds customer-read and admin-write access to this shared configuration.
 3. Confirm existing `orders` policies still allow anonymous INSERT only, admin read/update, and agent SELECT only for assigned orders.
 4. Create agent accounts through a trusted Supabase Auth administrative process and set `app_metadata.role = agent`; do not use `user_metadata` for authorization.
