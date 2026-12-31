@@ -284,7 +284,7 @@ function fld(id,label,val,extra=''){return `<div class="f" id="f-${id}"><label f
 function bad(id,m){const f=$('#f-'+id);if(f){f.classList.add('bad');f.querySelector('.err').textContent=m}}
 
 /* ===== admin: sign-in + data (Supabase Auth, protected by RLS on the server) ===== */
-let sb=null,IS_ADMIN=false,SESSION=false,ORD=[],ORDLOADED=false,pollT=null,busy=false;
+let sb=null,IS_ADMIN=false,SESSION=false,ORD=[],ORDLOADED=false,pollT=null,busy=false,agentRoleBusy=false;
 function route(){IS_ADMIN?viewAdmin():viewLogin()}
 function setupMsg(t){
   $('#app').innerHTML=`<header class="top"><div class="wrap"><img src="${LOGO}" alt=""><h1>${CFG.BRAND}<small>${X('لوحة الإدارة','Admin')}</small></h1>${langBtn()}</div></header><main class="wrap"><div class="panel">${t}</div></main>`;
@@ -414,12 +414,48 @@ async function boot(){
 const orders=()=>ORD;
 let filter='active',atab='orders',itemQ='';
 const admHead=()=>`<header class="top"><div class="wrap"><img src="${LOGO}" alt=""><h1>${CFG.BRAND}<small>${X('لوحة الإدارة','Admin')}</small></h1>${langBtn()}<button class="lang" onclick="toggleSound()" title="${X('تنبيه صوتي للطلبات الجديدة','Sound alert for new orders')}">${SOUND?'🔔':'🔕'}</button><button class="hbtn" onclick="logout()">${X('خروج','Sign out')}</button></div></header>`;
-const admTabs=()=>`<div style="display:flex;gap:6px;overflow-x:auto;padding:14px 0 4px">${[['orders',X('الطلبات','Orders')],['menu',X('الأسعار والأصناف','Prices & items')],['offers',X('العروض','Offers')],['marketing',X('مركز التسويق','Marketing Center')]].map(([k,a])=>`<button class="tab ${atab===k?'on':''}" onclick="atab='${k}';viewAdmin()">${a}</button>`).join('')}</div>`;
+const admTabs=()=>`<div style="display:flex;gap:6px;overflow-x:auto;padding:14px 0 4px">${[['orders',X('الطلبات','Orders')],['menu',X('الأسعار والأصناف','Prices & items')],['offers',X('العروض','Offers')],['marketing',X('مركز التسويق','Marketing Center')],['agent',X('الوكيل','Agent')]].map(([k,a])=>`<button class="tab ${atab===k?'on':''}" onclick="atab='${k}';viewAdmin()">${a}</button>`).join('')}</div>`;
+
+/* ===== single-agent activation through the authenticated admin session ===== */
+function adminAgent(){
+  if(!IS_ADMIN)return viewLogin();
+  $('#app').innerHTML=admHead()+`<main class="wrap">${admTabs()}
+    <section class="panel">
+      <h2>${X('تفعيل حساب الوكيل الوحيد','Activate the single agent account')}</h2>
+      <p>${X('الحساب المعتمد حالياً:','Approved account:')} <b dir="ltr">kenawe@crispychicken.rest</b></p>
+      <p class="note">${X('سيتم تعيين صلاحية الوكيل لهذا الحساب فقط عبر وظيفة Supabase الآمنة، باستخدام جلسة دخول المدير الحالية. لن يتم إنشاء حساب جديد أو تعديل حساب الإدارة.','This will grant the agent role to this account only through the secure Supabase function, using the current admin session. No new account will be created and the admin account will not be changed.')}</p>
+      <button class="btn" id="activateAgentBtn" onclick="activateSingleAgent()" ${agentRoleBusy?'disabled':''}>${agentRoleBusy?X('جارٍ التنفيذ…','Working…'):X('تفعيل الوكيل','Activate agent')}</button>
+      <p id="agentRoleResult" class="note" role="status" aria-live="polite"></p>
+    </section>
+  </main>`;
+}
+async function activateSingleAgent(){
+  if(!IS_ADMIN||!sb||agentRoleBusy)return;
+  const email='kenawe@crispychicken.rest';
+  if(!confirm(X('تأكيد تفعيل صلاحية الوكيل للحساب التالي فقط؟\\n','Confirm granting the agent role to this account only?\\n')+email))return;
+  agentRoleBusy=true;
+  const button=$('#activateAgentBtn'),result=$('#agentRoleResult');
+  if(button){button.disabled=true;button.textContent=X('جارٍ التنفيذ…','Working…')}
+  if(result)result.textContent=X('جارٍ التحقق من الصلاحيات وتفعيل الحساب…','Verifying permissions and activating account…');
+  try{
+    const {data,error}=await sb.functions.invoke('manage-agent-role',{body:{targetEmail:email}});
+    if(error)throw error;
+    if(!data||data.success!==true||data.role!=='agent')throw new Error(data&&data.error?data.error:'Unexpected response from the activation service');
+    if(result)result.textContent=X('تم تفعيل الوكيل بنجاح. سجّل الدخول إلى صفحة الوكيل بهذا الحساب.','Agent activated successfully. Sign in to the agent portal with this account.');
+  }catch(e){
+    if(result)result.textContent=X('تعذر تفعيل الوكيل: ','Could not activate agent: ')+(e&&e.message?e.message:X('خطأ غير معروف','Unknown error'));
+  }finally{
+    agentRoleBusy=false;
+    const b=$('#activateAgentBtn');if(b){b.disabled=false;b.textContent=X('تفعيل الوكيل','Activate agent')}
+  }
+}
+
 function viewAdmin(){
   if(!IS_ADMIN)return viewLogin();
   if(atab==='menu')return adminMenu();
   if(atab==='offers')return adminOffers();
   if(atab==='marketing')return adminMarketing();
+  if(atab==='agent')return adminAgent();
   const l=orders();
   const isOpen=o=>!['delivered','cancelled'].includes(o.s);
   const shown=l.filter(o=>filter==='all'||(filter==='active'?isOpen(o):o.s===filter));
