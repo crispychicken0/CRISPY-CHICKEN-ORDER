@@ -6,4 +6,5 @@ exclude:
   - SECURITY.md
   - README_UPLOAD.txt
   - supabase/
+  - tools/
   - "Crispy logo new.jpg"
