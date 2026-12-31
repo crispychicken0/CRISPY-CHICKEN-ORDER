@@ -553,7 +553,7 @@ function viewMenu(){
   let body='';GROUPS=[];
   for(const [k] of CATS){const its=list.filter(x=>x.category===k);if(!its.length)continue;
     const gs=groupItems(its).sort((a,b)=>pr(a.items[0].x)-pr(b.items[0].x));
-    body+=`<h3 class="cat">${catName(k)}<small>${gs.length}</small></h3><div class="grid">`+gs.map(cardG).join('')+'</div>'}
+    body+=`<h3 class="cat" data-k="${k}">${catName(k)}<small>${gs.length}</small></h3><div class="grid">`+gs.map(cardG).join('')+'</div>'}
   if(!body)body=`<p class="panel">${X('لا توجد نتائج مطابقة.','No matching items.')}</p>`;
   const mine=Object.keys(LS.get('cc_track',{})).length||LS.get('cc_my',[]).length;
   $('#app').innerHTML=`
@@ -986,7 +986,7 @@ h3.cat{font-size:28px}
 /* الأقسام تنزل للقسم مباشرة، والقسم الحالي يضيء أثناء التمرير */
 (()=>{
   const offset=()=>(document.querySelector('header.top')?.offsetHeight||0)+(document.querySelector('.tabs')?.offsetHeight||0);
-  const head=k=>[...document.querySelectorAll('h3.cat')].find(h=>h.textContent===catName(k));
+  const head=k=>[...document.querySelectorAll('h3.cat')].find(h=>h.dataset.k===k);
   const keys=()=>[...document.querySelectorAll('.tabs .tab')].map(b=>(b.getAttribute('onclick').match(/setCat\('(.*)'\)/)||[])[1]);
   let lock=0,now='';
   function mark(k,force){
