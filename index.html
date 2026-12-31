@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://fqekkciiqjjqleaymqer.supabase.co wss://fqekkciiqjjqleaymqer.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self'; connect-src 'self' https://fqekkciiqjjqleaymqer.supabase.co wss://fqekkciiqjjqleaymqer.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 
 <title>Crispy Chicken Order</title>
@@ -309,6 +309,15 @@ h3.cat::after{content:'';flex-basis:100%;height:7px;max-width:120px;margin-top:4
  .item.feat .ph{width:100%;min-height:0;aspect-ratio:16/10;align-self:auto}
 }
 </style>
+<style id="teaser">
+.tslot{aspect-ratio:16/9;max-width:860px;margin:0 auto 14px}
+.tv{position:relative;height:100%;border-radius:18px;overflow:hidden;background:#000;box-shadow:0 14px 34px #000a;border:2px solid #f4cf18}
+.tv video{width:100%;height:100%;object-fit:cover;display:block}
+.tv .bar{position:absolute;inset-inline:8px;bottom:8px;display:flex;justify-content:space-between;gap:8px}
+.tv .bar button{border:0;border-radius:99px;font:800 13px 'Cairo',Tahoma,sans-serif;padding:8px 14px;min-height:38px;cursor:pointer}
+.tv .go{background:#f4cf18;color:#171717}.tv .snd{background:#000b;color:#fff}
+.tv.full .bar{display:none}
+</style>
 </head>
 <body>
 <div id="app"></div>
@@ -529,7 +538,7 @@ function pickCard(x){const n=cart[x.id]||0,im=imgOf(x);
   return `<article class="pk">${im?`<img src="${esc(im)}" alt="" onerror="this.remove()">`:'<span class="pe">🍗</span>'}<div class="pi"><b dir="auto">${esc(x.name)}</b><small>${esc(desc(x))}</small><div class="pf"><span class="pp">${money(pr(x))}<em>${AED()}</em></span><button class="add" onclick="chg(${x.id},1)">${n?X('في السلة '+n+' +','In cart '+n+' +'):X('أضف +','Add +')}</button></div></div></article>`}
 function pickHtml(){const p=PARTIES.find(a=>a[0]===PARTY);const xs=p[3].map(n=>ITEMS.find(x=>x.name===n)).filter(x=>x&&shown(x));
   return `<div id="pick"><div class="seg4">${PARTIES.map(a=>`<button class="${a[0]===PARTY?'on':''}" onclick="setParty(${a[0]})">${X(a[1],a[2])}</button>`).join('')}</div><div class="pks">${xs.map(pickCard).join('')}</div></div>`}
-function boardHtml(){return `${xmasHtml()}<section class="board"><div class="wrap bh"><div class="kick">${X('أطيب دجاج','THE TASTIEST CHICKEN')}</div><h2>${X('قرمشة <mark>تسمعها</mark> من أول قضمة','Hear the <mark>crunch</mark> from the first bite')}</h2></div>
+function boardHtml(){return `${xmasHtml()}<section class="board"><div class="wrap"><div class="tslot"></div></div><div class="wrap bh"><div class="kick">${X('أطيب دجاج','THE TASTIEST CHICKEN')}</div><h2>${X('قرمشة <mark>تسمعها</mark> من أول قضمة','Hear the <mark>crunch</mark> from the first bite')}</h2></div>
   <div class="adt" dir="ltr">${ADS.map(([src,c,ar,en])=>`<button class="ad" onclick="openAd('${c}')"><img src="${src}" alt="${X(ar,en)}"><span><b>${X(ar,en)}</b><em>${X('اطلب الآن','Order now')}</em></span></button>`).join('')}</div></section>
   <section class="chooser"><div class="wrap"><h3>${X('كم واحد جعان؟ 😋','How many are hungry? 😋')}</h3>${pickHtml()}</div></section>`}
 const XPOSTER="assets/img/b68ceefc56.jpg",XSUPER="assets/img/209be09b4f.jpg",XMEGA="assets/img/41f17afcd0.jpg";
@@ -1016,6 +1025,27 @@ if("serviceWorker" in navigator){
     navigator.serviceWorker.register("./service-worker.js").catch(()=>{});
   });
 }
+</script>
+<script>
+/* فيديو الواجهة: عنصر واحد يُنقل بعد كل إعادة رسم حتى لا يبدأ من الأول عند الإضافة للسلة */
+(()=>{
+  const app=document.getElementById('app'),box=document.createElement('div');box.className='tv';
+  box.innerHTML='<video muted loop playsinline preload="none" poster="./assets/video/poster-v1.webp" aria-label="Crispy Chicken"></video><div class="bar"><button type="button" class="go"></button><button type="button" class="snd"></button></div>';
+  const v=box.querySelector('video'),go=box.querySelector('.go'),snd=box.querySelector('.snd');
+  v.muted=true;
+  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches||(navigator.connection&&navigator.connection.saveData);
+  let full=false,seen=true;
+  const load=f=>{v.src='./assets/video/'+f};
+  const play=()=>{v.play().catch(()=>{})};
+  if(!calm)load('teaser-v1.mp4');
+  const labels=()=>{const en=document.documentElement.lang==='en';go.textContent=en?'Order now':'اطلب الآن';snd.textContent=en?'▶ Watch with sound':'▶ شاهد بالصوت'};
+  go.onclick=()=>{const t=document.querySelector('.chooser')||document.querySelector('.tabs');if(t)t.scrollIntoView({behavior:'smooth'})};
+  snd.onclick=()=>{full=true;box.classList.add('full');load('full-ad-v1.mp4');v.loop=false;v.muted=false;v.controls=true;play()};
+  v.onended=()=>{if(!full)return;full=false;box.classList.remove('full');v.controls=false;v.loop=true;v.muted=true;load('teaser-v1.mp4');play()};
+  if('IntersectionObserver' in window)new IntersectionObserver(es=>{seen=es[es.length-1].isIntersecting;if(!seen)v.pause();else if(!full&&!calm)play()},{threshold:.25}).observe(box);
+  const put=()=>{const s=app.querySelector('.tslot');if(!s||s.firstChild===box)return;s.appendChild(box);labels();if(seen&&!calm&&!full)play()};
+  new MutationObserver(put).observe(app,{childList:true,subtree:true});put();
+})();
 </script>
 </body>
 </html>
