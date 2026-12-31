@@ -1,7 +1,7 @@
 /* Crispy Chicken PWA service worker.
    Cache only the public customer shell and same-origin static assets.
    Never cache Supabase, order/tracking responses, admin pages, or query URLs. */
-const CACHE_NAME = "crispy-chicken-shell-v4";
+const CACHE_NAME = "crispy-chicken-shell-v5";
 const CUSTOMER_ROOT = new URL("./", self.registration.scope);
 const CUSTOMER_INDEX = new URL("./index.html", self.registration.scope);
 const APP_ROOT = CUSTOMER_ROOT.href;
@@ -34,6 +34,8 @@ self.addEventListener("activate", event => {
 self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET") return;
+  // Video is streamed in byte ranges, which the cache cannot store.
+  if (request.headers.has("range") || request.url.endsWith(".mp4")) return;
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
