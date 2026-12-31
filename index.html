@@ -310,9 +310,24 @@ h3.cat::after{content:'';flex-basis:100%;height:7px;max-width:120px;margin-top:4
 }
 </style>
 <style id="teaser">
-.b13{display:block;max-width:860px;margin:0 auto 16px;border-radius:18px;overflow:hidden;border:2px solid #f4cf18;box-shadow:0 14px 30px #0008}
-.b13 img{display:block;width:100%;height:auto}
-.tslot{aspect-ratio:16/9;max-width:860px;margin:0 auto 14px}
+.g13{display:flex;flex-direction:column;gap:6px;width:100%;max-width:560px;margin:0 auto 14px;padding:12px 14px;text-align:start;cursor:pointer;color:#fff;font-family:'Cairo',Tahoma,sans-serif;border:1px solid #f4cf1899;border-radius:18px;background:linear-gradient(150deg,#1b0e0c,#3a0c10);box-shadow:0 10px 24px #0006}
+.g13:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.g13h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 10px}
+.g13h b{font:400 22px 'Lalezari','Cairo',sans-serif}.g13h mark{background:none;color:#f4cf18;font-size:30px}
+.g13h small{font-size:11px;color:#e8cfc9}
+.g13road{display:flex;align-items:flex-end;justify-content:space-between;height:52px;border-bottom:2px solid #f4cf1855;padding-bottom:4px}
+.g13road i{font:800 9px/1 'Cairo',sans-serif;font-style:normal;display:grid;place-items:center;width:19px;height:19px;border-radius:50% 50% 50% 2px;transform:rotate(-45deg);background:#c8202e;margin-bottom:calc(var(--i)*2px);animation:g13in .45s cubic-bezier(.3,1.6,.5,1) calc(var(--i)*90ms) backwards}
+.g13road i.nx{width:27px;height:27px;font-size:12px;background:#f4cf18;color:#1a1210;animation:g13in .45s calc(var(--i)*90ms) backwards,g13glow 1.6s 1.8s infinite}
+.g13f{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:700}
+.g13f em{font-style:normal;background:#f4cf18;color:#1a1210;border-radius:99px;padding:4px 12px;white-space:nowrap}
+.g13seen .g13road i{animation:none}.g13seen .g13road i.nx{animation:g13glow 1.6s infinite}
+@keyframes g13in{from{opacity:0;transform:translateY(14px) rotate(-45deg) scale(.3)}}
+@keyframes g13glow{0%{box-shadow:0 0 0 0 #f4cf18aa}100%{box-shadow:0 0 0 11px #f4cf1800}}
+@media(prefers-reduced-motion:reduce){.g13road i,.g13road i.nx,.g13seen .g13road i.nx{animation:none}}
+#jd{padding:0;border:2px solid #f4cf18;border-radius:16px;background:#120b0a;width:min(96vw,1100px);max-height:92vh;overflow:auto}
+#jd::backdrop{background:#000d}
+#jd img{display:block;width:100%;height:auto}
+#jd button{display:block;width:100%;min-height:48px;border:0;background:#f4cf18;color:#1a1210;font:800 15px 'Cairo',Tahoma,sans-serif;cursor:pointer}
 .tv{position:relative;height:100%;border-radius:18px;overflow:hidden;background:#000;box-shadow:0 14px 34px #000a;border:2px solid #f4cf18}
 .tv video{width:100%;height:100%;object-fit:cover;display:block}
 .tv .bar{position:absolute;inset-inline:8px;bottom:8px;display:flex;justify-content:space-between;gap:8px}
@@ -540,10 +555,21 @@ function pickCard(x){const n=cart[x.id]||0,im=imgOf(x);
   return `<article class="pk">${im?`<img src="${esc(im)}" alt="" onerror="this.remove()">`:'<span class="pe">🍗</span>'}<div class="pi"><b dir="auto">${esc(x.name)}</b><small>${esc(desc(x))}</small><div class="pf"><span class="pp">${money(pr(x))}<em>${AED()}</em></span><button class="add" onclick="chg(${x.id},1)">${n?X('في السلة '+n+' +','In cart '+n+' +'):X('أضف +','Add +')}</button></div></div></article>`}
 function pickHtml(){const p=PARTIES.find(a=>a[0]===PARTY);const xs=p[3].map(n=>ITEMS.find(x=>x.name===n)).filter(x=>x&&shown(x));
   return `<div id="pick"><div class="seg4">${PARTIES.map(a=>`<button class="${a[0]===PARTY?'on':''}" onclick="setParty(${a[0]})">${X(a[1],a[2])}</button>`).join('')}</div><div class="pks">${xs.map(pickCard).join('')}</div></div>`}
-/* البانر الإعلاني: لتغييره بدّل الصور والنص والرابط. لإخفائه اجعل img:'' */
-const BANNER={img:'assets/img/thirteen-branches-800-v2.webp',big:'assets/img/thirteen-branches-1280-v2.webp',link:'./locations/',
-  ar:'13 فرعاً، رؤية واحدة. الفرع الثالث عشر قريباً في يناير 2027. اعرض الفروع',en:'13 branches, one vision. 13th branch coming January 2027. View branches'};
-function bannerHtml(){const b=BANNER;return b.img?`<div class="wrap"><a class="b13" href="${b.link}"><img src="${b.img}"${b.big?` srcset="${b.img} 800w, ${b.big} 1280w" sizes="(max-width:890px) 92vw, 860px"`:''} width="1280" height="853" loading="lazy" decoding="async" alt="${X(b.ar,b.en)}"></a></div>`:''}
+/* بانر رحلة الفروع. لإخفائه اجعل show:false. الصورة الكاملة تُحمّل فقط عند الضغط */
+const JOURNEY={show:true,poster:'assets/img/thirteen-branches-1280-v2.webp',open:12};
+function bannerHtml(){const j=JOURNEY;if(!j.show)return'';
+  const pins=Array.from({length:j.open},(_,i)=>`<i style="--i:${i}">${i+1}</i>`).join('')+`<i class="nx" style="--i:${j.open}">${j.open+1}</i>`;
+  return `<div class="wrap"><button type="button" class="g13" onclick="openJourney()" aria-haspopup="dialog">
+    <span class="g13h"><b>${X('<mark>13</mark> فرعاً.. رؤية واحدة','<mark>13</mark> branches, one vision')}</b><small>${X('منذ 2010 · في الإمارات منذ 2016','Since 2010 · In the UAE since 2016')}</small></span>
+    <span class="g13road" dir="ltr" aria-hidden="true">${pins}</span>
+    <span class="g13f"><span>${X('12 فرعاً اليوم · الـ13 في يناير 2027','12 today · 13th in January 2027')}</span><em>${X('شاهد رحلتنا','See our journey')}</em></span></button></div>`}
+function openJourney(){let d=document.getElementById('jd');
+  if(!d){d=document.createElement('dialog');d.id='jd';d.innerHTML='<img alt=""><form method="dialog"><button></button></form>';
+    d.onclick=e=>{if(e.target===d)d.close()};document.body.appendChild(d)}
+  d.querySelector('button').textContent=X('إغلاق','Close');
+  const im=d.querySelector('img');im.alt=X('رحلة Crispy Chicken: 13 فرعاً، رؤية واحدة','Crispy Chicken journey: 13 branches, one vision');
+  if(!im.getAttribute('src'))im.src=JOURNEY.poster;d.showModal()}
+setTimeout(()=>document.documentElement.classList.add('g13seen'),4000);
 function boardHtml(){return `${xmasHtml()}<section class="board"><div class="wrap"><div class="tslot"></div></div><div class="wrap bh"><div class="kick">${X('أطيب دجاج','THE TASTIEST CHICKEN')}</div><h2>${X('قرمشة <mark>تسمعها</mark> من أول قضمة','Hear the <mark>crunch</mark> from the first bite')}</h2></div>${bannerHtml()}
   <div class="adt" dir="ltr">${ADS.map(([src,c,ar,en])=>`<button class="ad" onclick="openAd('${c}')"><img src="${src}" alt="${X(ar,en)}"><span><b>${X(ar,en)}</b><em>${X('اطلب الآن','Order now')}</em></span></button>`).join('')}</div></section>
   <section class="chooser"><div class="wrap"><h3>${X('كم واحد جعان؟ 😋','How many are hungry? 😋')}</h3>${pickHtml()}</div></section>`}
