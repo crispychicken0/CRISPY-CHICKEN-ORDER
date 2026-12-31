@@ -1,4 +1,0 @@
--- DEPRECATED: use the versioned migration instead.
--- Run supabase/migrations/20261228000300_management_and_agent_portal.sql
--- after the earlier numbered migrations.
--- This file is retained as a pointer for existing repository bookmarks.

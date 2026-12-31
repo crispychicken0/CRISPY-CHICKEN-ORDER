@@ -6,7 +6,7 @@ Static customer and operations site for the Crispy Chicken online ordering syste
 
 - `index.html` — customer menu, checkout and order tracking
 - `world.html` — Crispy World campaign and branch experience
-- `preview.html` — visual preview page
+- `locations/` — branch map
 
 ## Operations pages
 
