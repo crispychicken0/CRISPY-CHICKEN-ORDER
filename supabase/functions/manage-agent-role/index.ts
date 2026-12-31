@@ -33,7 +33,7 @@ Deno.serve(async (req: Request) => {
   }
 
   const authHeader = req.headers.get("Authorization") ?? "";
-  const match = authHeader.match(/^Bearer\\s+(.+)$/i);
+  const match = authHeader.match(/^Bearer\s+(.+)$/i);
   if (!match) return json({ error: "Missing bearer token" }, 401);
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
