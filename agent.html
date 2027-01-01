@@ -55,7 +55,7 @@ async function loadOrders(notifyChanges=false){
 }
 function startLiveMonitoring(){
  if(pollTimer)clearInterval(pollTimer);
- pollTimer=setInterval(()=>{if(!document.hidden)loadOrders(true)},20000);
+ pollTimer=setInterval(()=>loadOrders(true),20000);
  document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadOrders(true)});
 }
 function syncNotificationButton(){
