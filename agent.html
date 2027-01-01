@@ -6,16 +6,16 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap">
 <style>
 :root{--red:#c51f2b;--dark:#171717;--gold:#f4cf18;--bg:#f5f2ed;--line:#e8e1d8;--green:#18864b}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--dark);font:15px Cairo,Tahoma,sans-serif}header{background:var(--red);color:white;padding:16px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px}header b{font-size:20px}main{max-width:1100px;margin:24px auto;padding:0 16px}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 4px 18px #00000008}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}.stat strong{font-size:27px;display:block}button,input,select,textarea{font:inherit}button{border:0;border-radius:10px;background:var(--red);color:white;padding:9px 15px;font-weight:800;cursor:pointer}button.alt{background:var(--dark)}button.gold{background:var(--gold);color:var(--dark)}input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:white}.field{display:grid;gap:5px;margin:8px 0}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.muted{color:#666;font-size:13px}.hidden{display:none!important}.tabs{display:flex;gap:8px;overflow:auto;padding:4px 0 12px}.tabs button{white-space:nowrap;background:#fff;color:#222;border:1px solid var(--line)}.tabs button.active{background:var(--red);color:white}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:600px}td,th{padding:10px;border-bottom:1px solid var(--line);text-align:right}th{background:#faf8f5}.danger{color:#b11}.good{color:var(--green)}.notice{padding:12px;background:#fff7d7;border-radius:10px;margin:10px 0}a{color:inherit}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--dark);font:15px Cairo,Tahoma,sans-serif}header{background:var(--red);color:white;padding:16px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px}header b{font-size:20px}main{max-width:1100px;margin:24px auto;padding:0 16px}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 4px 18px #00000008}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}.stat strong{font-size:27px;display:block}button,input,select,textarea{font:inherit}button{border:0;border-radius:10px;background:var(--red);color:white;padding:9px 15px;font-weight:800;cursor:pointer}button.alt{background:var(--dark)}button.gold{background:var(--gold);color:var(--dark)}input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:white}.field{display:grid;gap:5px;margin:8px 0}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.muted{color:#666;font-size:13px}.hidden{display:none!important}.tabs{display:flex;gap:8px;overflow:auto;padding:4px 0 12px}.tabs button{white-space:nowrap;background:#fff;color:#222;border:1px solid var(--line)}.tabs button.active{background:var(--red);color:white}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:600px}td,th{padding:10px;border-bottom:1px solid var(--line);text-align:right}th{background:#faf8f5}.danger{color:#b11}.good{color:var(--green)}.notice{padding:12px;background:#fff7d7;border-radius:10px;margin:10px 0}.livebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;background:#eef8f1;border:1px solid #cfe8d6;border-radius:10px;margin:10px 0}.live-dot{width:9px;height:9px;border-radius:50%;background:var(--green);display:inline-block}.live-muted{color:#666;font-size:12px}a{color:inherit}
 </style></head><body><header><b>🍗 Crispy Chicken</b><span id="identity">بوابة التشغيل</span></header><main>
 <section id="login" class="card"><h2>دخول الوكيل</h2><p class="muted">استخدم حساب الوكيل الذي أنشأه مدير النظام.</p><div class="field"><label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password"></div><button id="loginBtn" onclick="login()">دخول</button><p id="msg" class="muted"></p></section>
-<section id="work" class="hidden"><div class="row"><h2>طلباتي المسندة</h2><button class="alt" onclick="loadOrders()">تحديث</button><button class="gold" onclick="logout()">خروج</button></div><div class="grid" id="stats"></div><div id="orders"></div></section>
+<section id="work" class="hidden"><div class="row"><h2>طلباتي المسندة</h2><button class="alt" onclick="loadOrders()">تحديث الآن</button><button class="gold" onclick="logout()">خروج</button></div><div class="livebar"><span class="live-dot"></span><strong id="liveState">المتابعة التلقائية قيد التشغيل</strong><span class="live-muted" id="lastRefresh">بانتظار أول تحديث</span><button id="notifyBtn" class="alt" type="button" onclick="requestAgentNotifications()">تفعيل تنبيهات المتصفح</button></div><div class="grid" id="stats"></div><div id="orders"></div></section>
 <div class="notice">صلاحيات الوكيل مرتبطة بحسابه في Supabase. لن تظهر الطلبات إلا بعد إسنادها إليه من الإدارة وتطبيق ملف ترقية قاعدة البيانات.</div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.97.0/dist/umd/supabase.js"></script>
 <script>
 const CFG={url:"https://fqekkciiqjjqleaymqer.supabase.co",key:"sb_publishable_kVvBiFo7E26PvmoxmcngYw_30APjHC0",customerUrl:"https://crispychicken0.github.io/CRISPY-CHICKEN-ORDER/"};
-const sb=supabase.createClient(CFG.url,CFG.key);let user=null,rows=[];
+const sb=supabase.createClient(CFG.url,CFG.key);let user=null,rows=[],knownOrders=new Map(),pollTimer=null,isLoadingOrders=false;
 const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function agentNextStatuses(o){
  if(o.status==="new")return [["received","تم الاستلام"]];
@@ -30,8 +30,52 @@ function agentStatusOptions(o){
  return next.length?next.map(([value,label])=>'<option value="'+value+'">'+label+'</option>').join(""):'<option value="" selected>لا توجد حالات لاحقة</option>';
 }
 async function login(){const {data,error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){$("msg").textContent="تعذر تسجيل الدخول: "+error.message;return}await boot()}
-async function boot(){const {data,error}=await sb.auth.getUser();if(error||!data.user||data.user.app_metadata?.role!=="agent"){await sb.auth.signOut();$("msg").textContent="هذا الحساب غير مفعّل كوكيل.";return}user=data.user;$("identity").textContent=data.user.email;$("login").classList.add("hidden");$("work").classList.remove("hidden");await loadOrders()}
-async function loadOrders(){if(!user)return;const {data,error}=await sb.from("orders").select("id,order_number,created_at,status,customer_name,customer_phone,area,address,map_link,items,total,eta,tracking_token,language,order_type").eq("assigned_agent_id",user.id).order("created_at",{ascending:false}).limit(150);if(error){$("orders").innerHTML='<div class="card">تعذر تحميل الطلبات. تحقق من تطبيق ترقية قاعدة البيانات وسياسات RLS.<br>'+esc(error.message)+'</div>';return}rows=data||[];const active=rows.filter(x=>!["delivered","cancelled"].includes(x.status)).length;$("stats").innerHTML='<div class="stat"><strong>'+rows.length+'</strong>كل الطلبات</div><div class="stat"><strong>'+active+'</strong>طلبات مفتوحة</div><div class="stat"><strong>'+rows.filter(x=>x.status==="delivered").length+'</strong>تم التسليم</div>';$("orders").innerHTML=rows.length?rows.map(o=>'<article class="card"><div class="row"><h3>'+esc(o.order_number)+'</h3><b>'+esc(o.status)+'</b></div><p>'+esc(o.customer_name)+' — '+esc(o.customer_phone)+'</p><p>'+esc(o.area)+'، '+esc(o.address)+'</p><p>الإجمالي: '+Number(o.total||0).toFixed(2)+' AED</p><p class="muted">'+(Array.isArray(o.items)?o.items.map(i=>esc(i[0])+" × "+esc(i[1])).join("، "):"")+'</p>'+(o.map_link?'<p><a target="_blank" rel="noopener" href="'+esc(o.map_link)+'">فتح موقع العميل</a></p>':"")+'<div class="row"><select id="s-'+esc(o.id)+'" '+(agentNextStatuses(o).length?"":"disabled")+'>'+agentStatusOptions(o)+'</select><button '+(agentNextStatuses(o).length?"":"disabled")+' onclick="changeStatus(\''+esc(o.id)+'\')">حفظ الحالة وإرسال واتساب</button></div></article>').join(""):'<div class="card">لا توجد طلبات مسندة إليك حالياً.</div>'}
+async function boot(){const {data,error}=await sb.auth.getUser();if(error||!data.user||data.user.app_metadata?.role!=="agent"){await sb.auth.signOut();$("msg").textContent="هذا الحساب غير مفعّل كوكيل.";return}user=data.user;$("identity").textContent=data.user.email;$("login").classList.add("hidden");$("work").classList.remove("hidden");await loadOrders();startLiveMonitoring();syncNotificationButton()}
+async function loadOrders(notifyChanges=false){
+ if(!user||isLoadingOrders)return;
+ isLoadingOrders=true;
+ const {data,error}=await sb.from("orders").select("id,order_number,created_at,status,customer_name,customer_phone,area,address,map_link,items,total,eta,tracking_token,language,order_type,updated_at").eq("assigned_agent_id",user.id).order("created_at",{ascending:false}).limit(150);
+ if(error){$("orders").innerHTML='<div class="card">تعذر تحميل الطلبات. تحقق من الاتصال وسياسات RLS.<br>'+esc(error.message)+'</div>';$("liveState").textContent="تعذر تحديث الطلبات — ستتم إعادة المحاولة تلقائياً";$("lastRefresh").textContent=esc(error.message);isLoadingOrders=false;return}
+ const nextRows=data||[];
+ if(notifyChanges){
+  for(const order of nextRows){
+   const previous=knownOrders.get(order.id);
+   if(!previous)notifyAgent("طلب جديد مسند إليك",order.order_number+" — "+order.customer_name);
+   else if(previous.status!==order.status)notifyAgent("تحديث حالة الطلب",order.order_number+" — "+order.status);
+  }
+ }
+ knownOrders=new Map(nextRows.map(order=>[order.id,{status:order.status}]));
+ rows=nextRows;
+ const active=rows.filter(x=>!["delivered","cancelled"].includes(x.status)).length;
+ $("stats").innerHTML='<div class="stat"><strong>'+rows.length+'</strong>كل الطلبات</div><div class="stat"><strong>'+active+'</strong>طلبات مفتوحة</div><div class="stat"><strong>'+rows.filter(x=>x.status==="delivered").length+'</strong>تم التسليم</div>';
+ $("orders").innerHTML=rows.length?rows.map(o=>'<article class="card"><div class="row"><h3>'+esc(o.order_number)+'</h3><b>'+esc(o.status)+'</b></div><p>'+esc(o.customer_name)+' — '+esc(o.customer_phone)+'</p><p>'+esc(o.area)+'، '+esc(o.address)+'</p><p>الإجمالي: '+Number(o.total||0).toFixed(2)+' AED</p><p class="muted">'+(Array.isArray(o.items)?o.items.map(i=>esc(i[0])+" × "+esc(i[1])).join("، "):"")+'</p>'+(o.map_link?'<p><a target="_blank" rel="noopener" href="'+esc(o.map_link)+'">فتح موقع العميل</a></p>':"")+'<div class="row"><select id="s-'+esc(o.id)+'" '+(agentNextStatuses(o).length?"":"disabled")+'>'+agentStatusOptions(o)+'</select><button '+(agentNextStatuses(o).length?"":"disabled")+' onclick="changeStatus(\''+esc(o.id)+'\')">حفظ الحالة وإرسال واتساب</button></div></article>').join(""):'<div class="card">لا توجد طلبات مسندة إليك حالياً.</div>';
+ $("liveState").textContent="المتابعة التلقائية تعمل — يتم فحص الطلبات كل 20 ثانية";
+ $("lastRefresh").textContent="آخر تحديث: "+new Date().toLocaleTimeString("ar-AE",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+ isLoadingOrders=false;
+}
+function startLiveMonitoring(){
+ if(pollTimer)clearInterval(pollTimer);
+ pollTimer=setInterval(()=>{if(!document.hidden)loadOrders(true)},20000);
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadOrders(true)});
+}
+function syncNotificationButton(){
+ const button=$("notifyBtn");
+ if(!button)return;
+ if(!("Notification" in window)){button.disabled=true;button.textContent="تنبيهات المتصفح غير مدعومة";return}
+ if(Notification.permission==="granted"){button.disabled=true;button.textContent="تنبيهات المتصفح مفعّلة"}
+ else if(Notification.permission==="denied"){button.disabled=true;button.textContent="التنبيهات محظورة من المتصفح"}
+}
+async function requestAgentNotifications(){
+ if(!("Notification" in window)){alert("هذا المتصفح لا يدعم تنبيهات سطح المكتب.");return}
+ try{const permission=await Notification.requestPermission();syncNotificationButton();if(permission==="granted")new Notification("Crispy Chicken",{body:"سيتم تنبيهك عند وصول طلب جديد أو تغير حالة طلب مسند."});else alert("لم يتم السماح بالتنبيهات. يمكنك متابعة الطلبات من الصفحة وسيستمر التحديث التلقائي أثناء فتحها.");}
+ catch(error){alert("تعذر تفعيل التنبيهات في هذا المتصفح.");}
+}
+function notifyAgent(title,body){
+ $("liveState").textContent=title+": "+body;
+ if("Notification" in window&&Notification.permission==="granted"){
+  try{const notice=new Notification(title,{body,tag:"crispy-agent-"+body,renotify:false});notice.onclick=()=>{window.focus();notice.close()}}catch(error){}
+ }
+}
 async function changeStatus(id){
  const o=rows.find(x=>x.id===id);
  const status=$("s-"+id)?.value;
@@ -62,6 +106,6 @@ async function changeStatus(id){
  const url="https://wa.me/"+phone+"?text="+encodeURIComponent(message);
  if(waTab)waTab.location.href=url;
 }
-async function logout(){await sb.auth.signOut();user=null;location.reload()}
+async function logout(){if(pollTimer)clearInterval(pollTimer);await sb.auth.signOut();user=null;location.reload()}
 sb.auth.getSession().then(({data})=>{if(data.session)boot()});
 </script></body></html>
